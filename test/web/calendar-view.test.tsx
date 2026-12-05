@@ -3,11 +3,11 @@ process.env.TZ = "Europe/Vienna";
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { CalendarList } from "../../src/web/calendar/CalendarList.tsx";
-import { CalendarToolbar } from "../../src/web/calendar/CalendarToolbar.tsx";
-import { MonthView } from "../../src/web/calendar/MonthView.tsx";
-import type { ShownEvent } from "../../src/web/calendar/shown.ts";
-import { WeekView } from "../../src/web/calendar/WeekView.tsx";
+import { CalendarList } from "../../src/web/components/calendar-list.tsx";
+import { CalendarToolbar } from "../../src/web/features/calendar/components/calendar-toolbar.tsx";
+import { MonthView } from "../../src/web/features/calendar/components/month-view.tsx";
+import type { ShownEvent } from "../../src/web/features/calendar/utils/shown.ts";
+import { WeekView } from "../../src/web/features/calendar/components/week-view.tsx";
 import { show, spy } from "./render.tsx";
 
 const now = new Date("2026-12-04T14:20");

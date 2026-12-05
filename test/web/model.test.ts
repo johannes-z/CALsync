@@ -3,7 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 import { FeedConfig, RuleConfig } from "../../src/server/rule.ts";
 import { compileFilters } from "../../src/server/filter.ts";
 import { event } from "../helpers.ts";
-import { texts } from "../../src/web/i18n.ts";
+import { texts } from "../../src/web/lib/i18n.ts";
 import {
   CONDITION_FIELDS,
   defaultCondition,
@@ -15,7 +15,7 @@ import {
   moveFilter,
   newFeed,
   newRule,
-} from "../../src/web/rules/model.ts";
+} from "../../src/web/utils/rule-config.ts";
 
 const t = texts.en;
 

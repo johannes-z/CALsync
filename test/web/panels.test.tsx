@@ -9,14 +9,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { type Api, ProblemError, type Run } from "../../src/web/api.ts";
-import { App } from "../../src/web/App.tsx";
-import { FeedPanel } from "../../src/web/panels/FeedPanel.tsx";
-import { HistoryPanel } from "../../src/web/panels/HistoryPanel.tsx";
-import { SettingsPanel } from "../../src/web/panels/SettingsPanel.tsx";
-import type { Settings } from "../../src/web/settings.ts";
-import { SignIn } from "../../src/web/SignIn.tsx";
-import { newFeed } from "../../src/web/rules/model.ts";
+import { type Api, ProblemError, type Run } from "../../src/web/lib/api.ts";
+import { App } from "../../src/web/app/app.tsx";
+import { FeedPanel } from "../../src/web/features/feeds/components/feed-panel.tsx";
+import { HistoryPanel } from "../../src/web/features/history/components/history-panel.tsx";
+import { SettingsPanel } from "../../src/web/features/settings/components/settings-panel.tsx";
+import type { Settings } from "../../src/web/lib/settings.ts";
+import { SignIn } from "../../src/web/features/auth/components/sign-in.tsx";
+import { newFeed } from "../../src/web/utils/rule-config.ts";
 import { rule } from "../helpers.ts";
 import { consoleProblems, show, spy, stubApi } from "./render.tsx";
 

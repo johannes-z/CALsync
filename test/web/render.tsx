@@ -6,10 +6,10 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import type { Api } from "../../src/web/api.ts";
-import { Providers } from "../../src/web/Providers.tsx";
+import type { Api } from "../../src/web/lib/api.ts";
+import { Providers } from "../../src/web/app/provider.tsx";
 import type { Language } from "../../src/problems.ts";
-import { DEFAULT_SETTINGS, type Settings } from "../../src/web/settings.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../../src/web/lib/settings.ts";
 
 // Fluent skips its animations without the Web Animations API. Happy DOM's version rejects
 // unhandled when an animation is cut short, as when a dialog closes.

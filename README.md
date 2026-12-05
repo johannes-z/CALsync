@@ -1,65 +1,74 @@
 # Calendar Sync
 
-Self-hosted, one-way calendar sync. Reads Google calendars and ICS feeds, and writes to Google calendars.
+Self-hosted, one-way calendar sync. It reads Google calendars and ICS feeds, filters their events with rules, and copies them into Google calendars. It can also publish any combination of your calendars as an iCal feed.
 
-The web interface shows your calendars and previews every rule and feed on them while you edit it.
+![Week view](e2e/screenshots/week.png)
 
-## Try it without any accounts
+## Features
 
-`bun install`, then `bun run demo`. This starts the app on http://localhost:3000 with a stand-in for Google and the login. Everything is lost when it stops.
+- Rules that copy events from any number of calendars into a Google calendar, with ordered filters and name placeholders.
+- A web interface that shows your calendars and previews the effect of a rule or feed while you edit it.
+- iCal feeds that combine connected calendars behind a private link.
+- Safe by design: copies are marked and never used as a source, only the app's own copies are changed or deleted, and large deletions wait for confirmation.
+- No event content is stored. The database holds only hashes, IDs and encrypted credentials.
+- Sign-in through any OpenID Connect provider. Multiple users, nothing shared between them.
+- English and German, light and dark theme.
 
-## Run
+Built with Bun, Elysia, React, Fluent UI and SQLite.
+
+## Try it
+
+```sh
+bun install
+bun run demo
+```
+
+This starts the app on http://localhost:3000 with a stand-in for Google and the login. No accounts are needed, and everything is lost when it stops.
+
+## Run it
 
 1. Copy `.env.example` to `.env` and fill it in.
-2. In the Google Cloud console, enable the Google Calendar API and create an OAuth client of type "Web application". Set the audience to **External** and publish it. In "Testing", logins expire after 7 days.
-3. Register `<PUBLIC_URL>/auth/callback` as redirect address, at Google and at every sign-in provider.
+2. In the Google Cloud console, enable the Google Calendar API and create an OAuth client of type "Web application". Set the audience to External and publish it (in "Testing", logins expire after 7 days).
+3. Register `<PUBLIC_URL>/auth/callback` as redirect address at Google and at every sign-in provider.
 4. Run `bun install` and `bun start`.
 
-## Tests
-
-None of them need a Google account.
-
-- `bun run test`: unit tests of the server and of the interface's components.
-- `bun run test:e2e`: the main workflows in Chromium, against the real server with a stand-in for Google.
-- `bun run test:visual`: compares every screen with the approved screenshots in `e2e/screenshots`. After an intended change of the look, run it with `--update-snapshots` and review the new images. They are made on Linux, so other systems render fonts differently.
-- `bun run verify`: types, lint and formatting.
-
-The browser tests need Playwright's Chromium once: `bunx playwright install chromium`.
+To back up, run `sqlite3 data/calendar-sync.sqlite ".backup backup.sqlite"` and keep `SECRET_KEY` somewhere else.
 
 ## Block work time with private events
 
-Outlook can include one personal account in your work availability, but only its primary calendar, and it cannot filter. So:
+Outlook can include one personal account in your work availability, but only its primary calendar and without filters. Connect a separate Google account, create a rule from your private calendars to its primary calendar, and add that account in Outlook on the web under Add calendar, Add personal calendars.
 
-1. Create a separate Google account and connect it here as well.
-2. Create a rule from your private calendar to that account's primary calendar. Filters decide which events count.
-3. In Outlook on the web, choose Add calendar, then Add personal calendars, and connect the separate account.
-
-Copy work events to a secondary Google calendar, never to the primary calendar of an account connected to Outlook. They would come back as busy time.
+Copy work events only to a secondary Google calendar, never to the primary calendar of an account connected to Outlook, or they come back as busy time.
 
 ## How syncing behaves
 
 - Filters are checked in order, and the first match decides.
-- Each run reads the full range, from 30 days ago until the configured number of days ahead. If any source cannot be read completely, nothing changes.
-- Recurring events are copied as single events.
-- Copies are marked and are never used as a source, so rules cannot loop.
-- Only events that carry the rule's mark and are recorded in the database are changed or deleted.
-- A run that would delete at least 5 copies and more than half of them waits for confirmation.
-- Every copied event is recorded until it is deleted. Deleting a rule deletes everything it copied, also past events. So does removing a calendar from a rule, for that calendar's events.
-- "Delete copies" does the same at any time and pauses the rule. Cleanups retry after errors and continue after a restart.
-- If a source event disappears after it has ended, its copy stays.
-- Changes made to a copy by hand last until its source event changes.
-- Attendees are never copied, so no invitations are sent.
-- Event content is never stored. The database holds hashes, IDs and encrypted credentials.
-- For a fast calendar, events are kept in memory, from 90 days back to 400 days ahead. Each sync brings its source calendars up to date, and every calendar is read again every 15 minutes and when you refresh its account. After a restart, they are read once more.
+- Each run covers 30 days back to the configured number of days ahead. If any source cannot be read completely, nothing changes.
+- Recurring events are copied as single events. Attendees are never copied, so no invitations are sent.
+- Changes made to a copy by hand last until its source event changes. Copies of past events stay when their source disappears.
+- Deleting a rule, or "Delete copies", removes everything the rule copied, including past events.
+- Feeds cover the last 30 and the next 365 days and are cached for 5 minutes. Create a new link to lock out everyone who has the old one.
 
-## iCal feeds
+Design decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-A feed combines any of your connected calendars behind one link, for use in other calendar apps. It covers the last 30 and the next 365 days, with the same filters and name placeholders as rules.
+## Development
 
-- Anyone with the link can read the feed. Create a new link to lock out everyone who has the old one.
-- Feeds are cached for 5 minutes. Most calendar apps check for changes less often than that.
-- If a calendar cannot be read, the feed shows its last complete read. If it was never read completely, the feed returns an error, so subscribers keep the events they have.
+None of the tests need a Google account.
 
-## Backup
+- `bun run dev`: start with live reload.
+- `bun run test`: unit tests of the server and the interface components.
+- `bun run test:e2e`: main workflows in Chromium against the real server.
+- `bun run test:visual`: compares every screen with the screenshots in `e2e/screenshots`. Run with `--update-snapshots` after an intended change of the look. Screenshots are made on Linux.
+- `bun run verify`: types, lint and formatting.
 
-Run `sqlite3 data/calendar-sync.sqlite ".backup backup.sqlite"`, and keep `SECRET_KEY` somewhere else.
+The browser tests need Playwright's Chromium once: `bunx playwright install chromium`.
+
+### Project structure
+
+- `src/server`: the API, sync and feeds.
+- `src/web`: the interface, laid out after [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md):
+  - `app`: providers, router, and one file per route that composes features.
+  - `features`: accounts, auth, calendar, feeds, history, rules, settings.
+  - `components`, `hooks`, `lib`, `stores`, `utils`: shared code.
+
+Imports flow one way, from shared code to features to the app, and features do not import each other. `test/web/structure.test.ts` checks this.

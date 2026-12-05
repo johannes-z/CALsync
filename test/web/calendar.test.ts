@@ -8,7 +8,7 @@ import {
   moveAnchor,
   rangeTitle,
   visibleRange,
-} from "../../src/web/calendar/dates.ts";
+} from "../../src/web/utils/dates.ts";
 
 const local = (text: string) => new Date(text); // Without an offset: local time.
 const timed = (id: string, start: string, end: string) => ({
