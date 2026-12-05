@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  // The interface runs apart from the API, so that editing it updates the page in place
+  // instead of restarting the API. See scripts/dev.ts.
+  "compounds": [
+    {
+      "name": "Demo",
+      "configurations": ["Demo API", "Interface"],
+      "stopAll": true,
+      "presentation": { "order": 1 }
+    },
+    {
+      "name": "Server (.env)",
+      "configurations": ["Server API", "Interface"],
+      "stopAll": true,
+      "presentation": { "order": 2 }
+    }
+  ],
+  "configurations": [
+    {
+      "name": "Demo API",
+      "type": "bun",
+      "request": "launch",
+      "program": "${workspaceFolder}/test/demo.ts",
+      "cwd": "${workspaceFolder}",
+      "watchMode": true,
+      "env": {
+        "PORT": "3001",
+        "PUBLIC_URL": "http://localhost:3000",
+        "SERVE_INTERFACE": "false"
+      },
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Server API",
+      "type": "bun",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/server/main.ts",
+      "cwd": "${workspaceFolder}",
+      "watchMode": true,
+      // PUBLIC_URL comes from .env. The interface serves it, and passes requests on to here.
+      "env": { "PORT": "3001", "SERVE_INTERFACE": "false" },
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Interface",
+      "type": "bun",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/dev.ts",
+      "args": ["--interface-only"],
+      "cwd": "${workspaceFolder}",
+      // Bun's dev server updates the page itself. Watching would restart it on every edit.
+      "watchMode": false,
+      "env": { "API_PORT": "3001" },
+      "serverReadyAction": {
+        "pattern": "\"interface-ready\",\"url\":\"(https?://[^\"]+)\"",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      },
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Browser breakpoints",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/src/web",
+      "presentation": { "order": 3 }
+    }
+  ]
+}

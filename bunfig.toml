@@ -1,0 +1,3 @@
+[serve.static]
+# Only for the development server. See the plugin.
+plugins = ["./src/web/build/router-cjs.ts"]

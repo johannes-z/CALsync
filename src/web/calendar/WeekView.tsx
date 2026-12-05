@@ -1,0 +1,211 @@
+import { makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
+import { useEffect, useRef } from "react";
+import { useLanguage, useSettings, useText } from "../context.ts";
+import {
+  addDays,
+  allDayOn,
+  daySegments,
+  startOfDay,
+  visibleRange,
+} from "./dates.ts";
+import { EventChip } from "./EventChip.tsx";
+import type { ShownEvent } from "./shown.ts";
+
+const HOUR = 54;
+const FIRST_HOUR_SHOWN = 7;
+
+const useStyles = makeStyles({
+  scroller: { overflowX: "auto" },
+  inner: { minWidth: "640px" },
+  row: {
+    display: "grid",
+    gridTemplateColumns: "52px repeat(7, minmax(0, 1fr))",
+  },
+  // Leaves room for the hour grid's scrollbar, so that the days line up with their columns.
+  gutter: { overflowY: "hidden", scrollbarGutter: "stable" },
+  head: { textAlign: "center", padding: "4px 0" },
+  weekday: { color: tokens.colorNeutralForeground3 },
+  date: {
+    display: "inline-block",
+    minWidth: "28px",
+    lineHeight: "28px",
+    borderRadius: tokens.borderRadiusCircular,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  pastDate: { color: tokens.colorNeutralForeground4 },
+  today: {
+    backgroundColor: tokens.colorBrandBackground,
+    color: tokens.colorNeutralForegroundOnBrand,
+  },
+  pastDay: { backgroundColor: tokens.colorNeutralBackground3 },
+  allDay: {
+    minHeight: "34px",
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+  },
+  allDayCell: {
+    padding: "2px 3px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+  },
+  hours: {
+    height: "max(420px, calc(100vh - 230px))",
+    overflowY: "auto",
+    scrollbarGutter: "stable",
+  },
+  label: {
+    height: `${HOUR}px`,
+    boxSizing: "border-box",
+    padding: "2px 8px 0 0",
+    textAlign: "right",
+    fontSize: "12px",
+    lineHeight: "16px",
+    color: tokens.colorNeutralForeground3,
+  },
+  day: {
+    position: "relative",
+    height: `${HOUR * 24}px`,
+    borderLeft: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundImage: `repeating-linear-gradient(transparent 0 ${HOUR - 1}px, ${tokens.colorNeutralStroke3} ${HOUR - 1}px ${HOUR}px)`,
+  },
+  now: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: "2px",
+    backgroundColor: tokens.colorPaletteRedBorderActive,
+    zIndex: 1,
+    pointerEvents: "none",
+  },
+});
+
+export function WeekView({
+  anchor,
+  now,
+  events,
+  onSelect,
+}: {
+  anchor: Date;
+  now: Date;
+  events: ShownEvent[];
+  onSelect: (id: string) => void;
+}) {
+  const styles = useStyles();
+  const t = useText();
+  const language = useLanguage();
+  const { weekStart } = useSettings().settings;
+  const { from } = visibleRange("week", anchor, weekStart);
+  const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(from, offset));
+  const today = startOfDay(now).getTime();
+  const hours = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hours.current) hours.current.scrollTop = FIRST_HOUR_SHOWN * HOUR;
+  }, []);
+  const locale = language === "de" ? "de-AT" : "en-GB";
+
+  return (
+    <div className={styles.scroller}>
+      <div className={styles.inner}>
+        <div className={mergeClasses(styles.row, styles.gutter)}>
+          <span />
+          {days.map((day) => {
+            const past = day.getTime() < today;
+            return (
+              <div
+                key={day.getTime()}
+                data-day-head
+                className={mergeClasses(styles.head, past && styles.pastDay)}
+              >
+                <div className={styles.weekday}>
+                  {day.toLocaleDateString(locale, { weekday: "short" })}
+                </div>
+                <div
+                  className={mergeClasses(
+                    styles.date,
+                    past && styles.pastDate,
+                    day.getTime() === today && styles.today,
+                  )}
+                >
+                  {day.getDate()}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className={mergeClasses(styles.row, styles.gutter, styles.allDay)}>
+          <span className={styles.label} style={{ height: "auto" }}>
+            {events.some((event) => event.allDay) ? t.calendar.allDay : ""}
+          </span>
+          {days.map((day) => (
+            <div
+              key={day.getTime()}
+              className={mergeClasses(
+                styles.allDayCell,
+                day.getTime() < today && styles.pastDay,
+              )}
+            >
+              {allDayOn(events, day).map((event) => (
+                <EventChip
+                  key={event.id}
+                  event={event}
+                  now={now}
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className={styles.hours} ref={hours}>
+          <div className={styles.row}>
+            <div>
+              {Array.from({ length: 24 }, (_, hour) => (
+                <div key={hour} className={styles.label}>
+                  {hour === 0 ? "" : `${hour}:00`}
+                </div>
+              ))}
+            </div>
+            {days.map((day) => (
+              <div
+                key={day.getTime()}
+                data-day-column
+                className={mergeClasses(
+                  styles.day,
+                  day.getTime() < today && styles.pastDay,
+                )}
+              >
+                {daySegments(events, day).map(
+                  ({ event, top, bottom, column, columns }) => (
+                    <EventChip
+                      key={event.id}
+                      event={event}
+                      now={now}
+                      onSelect={onSelect}
+                      block
+                      style={{
+                        top: (top / 60) * HOUR,
+                        height: Math.max(18, ((bottom - top) / 60) * HOUR - 3),
+                        left: `calc(${(column / columns) * 100}% + 3px)`,
+                        width: `calc(${100 / columns}% - 6px)`,
+                      }}
+                    />
+                  ),
+                )}
+                {day.getTime() === today && (
+                  <div
+                    role="img"
+                    aria-label={t.calendar.now}
+                    className={styles.now}
+                    style={{
+                      top:
+                        ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR,
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

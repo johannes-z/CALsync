@@ -1,0 +1,92 @@
+/* The UI plan's colors for controls, used by styleHooks.ts. Dark is the plan's, light follows it. */
+:root {
+  --cs-page: #f4f5f6;
+  --cs-fg: #1b1c1e;
+  --cs-fg-muted: #5d6167;
+  --cs-fg-disabled: #8a8f96;
+  --cs-bg-disabled: #eceef0;
+  --cs-border: #8a8f96;
+  --cs-border-hover: #5d6167;
+  --cs-border-pressed: #3d4146;
+  --cs-border-disabled: #d6d9dc;
+  --cs-hover: #eceef0;
+  --cs-pressed: #e1e4e7;
+  --cs-input: #ffffff;
+  --cs-invalid: #c4314b;
+  --cs-danger: #b42318;
+  --cs-danger-hover: #9a1d14;
+  --cs-danger-pressed: #7f1810;
+  --cs-on-danger: #ffffff;
+  --cs-danger-fg: #b42318;
+  --cs-danger-fg-hover: #9a1d14;
+  --cs-danger-bg-hover: #fde8e6;
+  --cs-danger-bg-pressed: #fbd3cf;
+  --cs-warning-fg: #8a5a00;
+  --cs-warning-fg-hover: #6e4800;
+  --cs-warning-bg-hover: #fdf3dc;
+  --cs-warning-bg-pressed: #fae7b9;
+  --cs-choice: #eceef0;
+  --cs-choice-fg: #3d4146;
+  --cs-choice-hover: #e1e4e7;
+  --cs-choice-pressed: #d6d9dc;
+  --cs-choice-on: #ffffff;
+  --cs-choice-on-hover: #f4f5f6;
+  --cs-switch: #8a8f96;
+  --cs-switch-hover: #6f747a;
+  --cs-switch-pressed: #5d6167;
+  --cs-thumb: #ffffff;
+  --cs-menu: #ffffff;
+  --cs-menu-border: #d6d9dc;
+  --cs-option-hover: #eceef0;
+}
+
+/* Set from the settings, which may follow the system. See settings.ts. */
+:root[data-theme="dark"] {
+  --cs-page: #101112;
+  --cs-fg: #f2f3f4;
+  --cs-fg-muted: #a9adb2;
+  --cs-fg-disabled: #6f747a;
+  --cs-bg-disabled: #232527;
+  --cs-border: #4a4d52;
+  --cs-border-hover: #7b8087;
+  --cs-border-pressed: #9ba0a6;
+  --cs-border-disabled: #2b2d30;
+  --cs-hover: #232629;
+  --cs-pressed: #2f3236;
+  --cs-input: #101112;
+  --cs-invalid: #ff7b72;
+  --cs-danger: #ffb4a6;
+  --cs-danger-hover: #ffcbc1;
+  --cs-danger-pressed: #f0978a;
+  --cs-on-danger: #3a0f08;
+  --cs-danger-fg: #ff7b72;
+  --cs-danger-fg-hover: #ff9d96;
+  --cs-danger-bg-hover: #3a1d1b;
+  --cs-danger-bg-pressed: #4d2522;
+  --cs-warning-fg: #ffcf70;
+  --cs-warning-fg-hover: #ffdb94;
+  --cs-warning-bg-hover: #33290f;
+  --cs-warning-bg-pressed: #443713;
+  --cs-choice: #222427;
+  --cs-choice-fg: #d6d9dc;
+  --cs-choice-hover: #2d3034;
+  --cs-choice-pressed: #34383c;
+  --cs-choice-on: #3a3e43;
+  --cs-choice-on-hover: #4a4f55;
+  --cs-switch: #4a4d52;
+  --cs-switch-hover: #5d6167;
+  --cs-switch-pressed: #6d7278;
+  --cs-thumb: #101112;
+  --cs-menu: #1d1f22;
+  --cs-menu-border: #2b2d30;
+  --cs-option-hover: #2d3034;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--cs-page);
+}
