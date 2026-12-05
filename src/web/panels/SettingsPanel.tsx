@@ -64,7 +64,6 @@ export function SettingsPanel() {
           onChange={(value) => change({ language: value })}
         />
       </div>
-      <p className={ui.hint}>{t.settings.hint}</p>
     </div>
   );
 }

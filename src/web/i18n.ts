@@ -288,7 +288,6 @@ const en = {
   /** Settings. */
   settings: {
     title: "Settings",
-    hint: "Saved with your account, for all your devices.",
     weekStart: "First day of the week",
     weekdays: { 0: "Sunday", 1: "Monday", 6: "Saturday" } as Record<
       number,
@@ -594,7 +593,6 @@ const de: Texts = {
   /** Settings. */
   settings: {
     title: "Einstellungen",
-    hint: "Mit deinem Konto gespeichert, für alle deine Geräte.",
     weekStart: "Erster Tag der Woche",
     weekdays: { 0: "Sonntag", 1: "Montag", 6: "Samstag" },
     theme: "Design",
