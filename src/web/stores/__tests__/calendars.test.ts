@@ -25,6 +25,7 @@ describe("calendar colors", () => {
       },
     ]);
     expect(options[0]?.color).toBe("#cd74e6");
-    expect(GOOGLE_COLORS).toContain(options[1]!.color);
+    const palette: readonly string[] = GOOGLE_COLORS;
+    expect(palette).toContain(options[1]?.color ?? "");
   });
 });

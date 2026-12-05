@@ -9,7 +9,7 @@ const language = browserLanguage(navigator.languages);
 applyTheme(prefersDark());
 document.documentElement.lang = language;
 // Kept across hot updates: Bun reports React as changed on the first edit, which would reload the page.
-const root = (import.meta.hot.data.root ??= createRoot(
-  document.getElementById("root")!,
-));
+const container = document.getElementById("root");
+if (!container) throw new Error("index.html has no #root element");
+const root = (import.meta.hot.data.root ??= createRoot(container));
 root.render(<App api={createApi()} language={language} />);

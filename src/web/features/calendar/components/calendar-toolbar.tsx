@@ -97,11 +97,10 @@ export function CalendarToolbar({
                   return;
                 const next = view === "week" ? "month" : "week";
                 onView(next);
-                (
-                  event.currentTarget.parentElement?.querySelector(
-                    `[data-view="${next}"]`,
-                  ) as HTMLElement | null
-                )?.focus();
+                const target = event.currentTarget.parentElement?.querySelector(
+                  `[data-view="${next}"]`,
+                );
+                if (target instanceof HTMLElement) target.focus();
               }}
               data-view={value}
             >

@@ -1,3 +1,4 @@
+import { hasText } from "../../../lib/i18n.ts";
 import { Button, makeStyles, tokens } from "@fluentui/react-components";
 import { useText } from "../../../hooks/context.ts";
 import { ErrorBar } from "../../../components/ui.tsx";
@@ -45,7 +46,10 @@ export function SignIn({
       <main className={styles.main}>
         <h1 className={styles.title}>{t.common.app}</h1>
         <ErrorBar>
-          {error && (t.signIn.errors[error] ?? t.signIn.errors["login-failed"])}
+          {error &&
+            (hasText(t.signIn.errors, error)
+              ? t.signIn.errors[error]
+              : t.signIn.errors["login-failed"])}
         </ErrorBar>
         {providers.length === 0 && <p>{t.signIn.noProviders}</p>}
         {providers.map((provider, index) => (

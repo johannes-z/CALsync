@@ -54,22 +54,19 @@ export function FeedPanel({
   onDelete,
 }: {
   feed: Feed | null;
-  /** For a new feed. */
-  initial?: FeedConfig;
+  initial: FeedConfig;
   calendars: CalendarOption[];
   preview: PreviewEvent[] | null;
   onDraft: (config: FeedConfig) => void;
   onSave: (config: FeedConfig) => Promise<void>;
-  onNewLink: () => Promise<void>;
-  onDelete: () => Promise<void>;
+  onNewLink: (feedId: string) => Promise<void>;
+  onDelete: (feedId: string) => Promise<void>;
 }) {
   const ui = useUiStyles();
   const styles = useStyles();
   const t = useText();
   const describe = useDescribe();
-  const [draft, setDraft] = useState<FeedConfig>(
-    () => feed?.config ?? initial!,
-  );
+  const [draft, setDraft] = useState(initial);
   const [editing, setEditing] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState<"link" | "delete" | null>(null);
@@ -217,31 +214,35 @@ export function FeedPanel({
         )}
       </div>
 
-      <Confirm
-        open={asking === "link"}
-        title={t.feeds.newLinkQuestion}
-        confirm={t.feeds.newLink}
-        onConfirm={() => {
-          setAsking(null);
-          void run(onNewLink);
-        }}
-        onCancel={() => setAsking(null)}
-      >
-        {t.feeds.newLinkExplain}
-      </Confirm>
-      <Confirm
-        open={asking === "delete"}
-        title={t.feeds.deleteQuestion}
-        confirm={t.feeds.delete}
-        danger
-        onConfirm={() => {
-          setAsking(null);
-          void run(onDelete);
-        }}
-        onCancel={() => setAsking(null)}
-      >
-        {t.feeds.deleteExplain}
-      </Confirm>
+      {feed && (
+        <>
+          <Confirm
+            open={asking === "link"}
+            title={t.feeds.newLinkQuestion}
+            confirm={t.feeds.newLink}
+            onConfirm={() => {
+              setAsking(null);
+              void run(() => onNewLink(feed.id));
+            }}
+            onCancel={() => setAsking(null)}
+          >
+            {t.feeds.newLinkExplain}
+          </Confirm>
+          <Confirm
+            open={asking === "delete"}
+            title={t.feeds.deleteQuestion}
+            confirm={t.feeds.delete}
+            danger
+            onConfirm={() => {
+              setAsking(null);
+              void run(() => onDelete(feed.id));
+            }}
+            onCancel={() => setAsking(null)}
+          >
+            {t.feeds.deleteExplain}
+          </Confirm>
+        </>
+      )}
     </div>
   );
 }

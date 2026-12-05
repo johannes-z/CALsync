@@ -220,7 +220,7 @@ const en = {
       none: "No answer",
       public: "Public",
       private: "Private",
-    } as Record<string, string>,
+    },
   },
   feeds: {
     name: "Feed name",
@@ -274,15 +274,12 @@ const en = {
         "This account may not use this app. Ask its administrator to add your email.",
       "missing-permission":
         "Google did not grant access to the calendars. Allow all requested permissions.",
-    } as Record<string, string>,
+    },
   },
   settings: {
     title: "Settings",
     weekStart: "First day of the week",
-    weekdays: { 0: "Sunday", 1: "Monday", 6: "Saturday" } as Record<
-      number,
-      string
-    >,
+    weekdays: { 0: "Sunday", 1: "Monday", 6: "Saturday" },
     theme: "Theme",
     themes: { system: "System", light: "Light", dark: "Dark" },
     language: "Language",
@@ -590,3 +587,9 @@ export function browserLanguage(languages: readonly string[]): Language {
   }
   return "en";
 }
+
+/** For keys that come from data, such as an event's response or an error in the address. */
+export const hasText = <T extends object>(
+  texts: T,
+  key: PropertyKey,
+): key is keyof T => Object.hasOwn(texts, key);

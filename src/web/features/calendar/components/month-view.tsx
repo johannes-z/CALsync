@@ -88,7 +88,7 @@ export function MonthView({
     <div className={styles.scroller}>
       <div role="grid" className={styles.grid} aria-readonly>
         <div role="row" className={styles.row}>
-          {weeks[0]!.map((day) => (
+          {weeks[0]?.map((day) => (
             <div
               role="columnheader"
               key={day.getDay()}
@@ -99,7 +99,7 @@ export function MonthView({
           ))}
         </div>
         {weeks.map((week) => (
-          <div role="row" key={week[0]!.getTime()} className={styles.row}>
+          <div role="row" key={week[0]?.getTime()} className={styles.row}>
             {week.map((day) => {
               const all = eventsOn(events, day);
               const hidden = all.length - SHOWN_PER_DAY;

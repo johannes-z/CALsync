@@ -62,9 +62,9 @@ export function visibleRange(
     const from = startOfWeek(anchor, weekStart);
     return { from, to: addDays(from, 7) };
   }
-  const weeks = monthWeeks(anchor, weekStart);
-  const from = weeks[0]![0]!;
-  return { from, to: addDays(from, weeks.length * 7) };
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const from = startOfWeek(first, weekStart);
+  return { from, to: addDays(from, monthWeeks(anchor, weekStart).length * 7) };
 }
 
 export function moveAnchor(view: View, anchor: Date, step: number): Date {

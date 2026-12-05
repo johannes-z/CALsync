@@ -6,7 +6,7 @@ import type {
   Filter,
   RuleConfig,
 } from "../../server/rule.ts";
-import type { Texts } from "../lib/i18n.ts";
+import { hasText, type Texts } from "../lib/i18n.ts";
 
 export type { Condition, FeedConfig, Filter, RuleConfig };
 export type Field = Condition["field"];
@@ -167,7 +167,7 @@ export function describeCondition(condition: Condition, t: Texts): string {
     return `${label}: ${condition.value ? t.common.yes : t.common.no}`;
   const op = t.filters.ops[condition.op];
   if ("values" in condition)
-    return `${label} ${op} ${condition.values.map((value) => t.filters.values[value] ?? value).join(", ") || t.filters.nothingYet}`;
+    return `${label} ${op} ${condition.values.map((value) => (hasText(t.filters.values, value) ? t.filters.values[value] : value)).join(", ") || t.filters.nothingYet}`;
   if ("minutes" in condition)
     return `${label} ${op} ${condition.minutes} ${t.common.minutes}`;
   return `${label} ${op} ${condition.value || t.filters.nothingYet}`;
@@ -184,10 +184,10 @@ export function filterCounts(
   decisions: { filter: number | null }[],
   filters: number,
 ): number[] {
-  const counts = Array.from({ length: filters }, () => 0);
-  for (const { filter } of decisions)
-    if (filter !== null && filter < filters) counts[filter]! += 1;
-  return counts;
+  return Array.from(
+    { length: filters },
+    (_, index) => decisions.filter(({ filter }) => filter === index).length,
+  );
 }
 
 export function moveFilter(filters: Filter[], index: number): Filter[] {
@@ -198,9 +198,9 @@ export function moveFilter(filters: Filter[], index: number): Filter[] {
 }
 
 export function duplicateFilter(filters: Filter[], index: number): Filter[] {
-  const next = [...filters];
-  next.splice(index + 1, 0, structuredClone(filters[index]!));
-  return next;
+  return filters.flatMap((filter, at) =>
+    at === index ? [filter, structuredClone(filter)] : [filter],
+  );
 }
 
 /** Fills in the placeholders of an event name, as the server does. */

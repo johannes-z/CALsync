@@ -7,6 +7,7 @@ import {
   type Services,
 } from "./accounts.ts";
 import { problemBody } from "../problems.ts";
+import { errorType } from "./event.ts";
 import { sha256 } from "./crypto.ts";
 import { discover } from "./oidc.ts";
 
@@ -61,17 +62,18 @@ export function findUser(services: Services, token: unknown): User | null {
 
 /** Provider errors carry a code and a description, never tokens, so they are safe to log. */
 function logLoginError(step: string, error: unknown) {
-  const details = error as Record<string, unknown> & Error;
+  const field = (key: string): unknown =>
+    error instanceof Object ? Reflect.get(error, key) : undefined;
   console.error(
     JSON.stringify({
       event: "login-error",
       step,
-      type: String(details?.name),
-      message: details?.message,
-      code: details?.code,
-      error: details?.error,
-      description: details?.error_description,
-      status: details?.status,
+      type: errorType(error),
+      message: field("message"),
+      code: field("code"),
+      error: field("error"),
+      description: field("error_description"),
+      status: field("status"),
     }),
   );
 }
@@ -113,7 +115,7 @@ export function authRoutes(services: Services) {
         JSON.stringify({
           event: "login-provider-unreachable",
           provider: provider ?? "google",
-          type: String((error as Error)?.name),
+          type: errorType(error),
         }),
       );
       return "unreachable" as const;

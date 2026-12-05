@@ -277,15 +277,15 @@ export function RulePanel({
           value={draft.appearance.showAs}
           options={[
             { value: "same", label: t.rules.likeOriginal },
-            { value: "busy", label: t.filters.values.busy! },
-            { value: "free", label: t.filters.values.free! },
+            { value: "busy", label: t.filters.values.busy },
+            { value: "free", label: t.filters.values.free },
           ]}
           onChange={(showAs) => appearance({ showAs })}
         />
         <span className={ui.hint}>
           {draft.appearance.showAs === "same"
             ? t.rules.showAsHintSame
-            : t.rules.showAsHintAll(t.filters.values[draft.appearance.showAs]!)}
+            : t.rules.showAsHintAll(t.filters.values[draft.appearance.showAs])}
         </span>
       </div>
       <div className={styles.details}>

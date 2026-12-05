@@ -4,7 +4,6 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  useLocation,
 } from "@tanstack/react-router";
 import { CalendarPage } from "../features/calendar/components/calendar-page.tsx";
 import { SignIn } from "../features/auth/components/sign-in.tsx";
@@ -24,12 +23,10 @@ function Root() {
     queryFn: () => api.loginProviders(),
     enabled: me.data === null,
   });
-  const search = useLocation({
-    select: (location) => location.search as { error?: string },
-  });
+  const { error } = root.useSearch();
   if (me.isPending || (me.data === null && providers.isPending)) return null;
   if (!me.data)
-    return <SignIn providers={providers.data ?? []} error={search.error} />;
+    return <SignIn providers={providers.data ?? []} error={error} />;
   return (
     <CalendarPage>
       <Outlet />
@@ -37,7 +34,12 @@ function Root() {
   );
 }
 
-const root = createRootRoute({ component: Root });
+const root = createRootRoute({
+  component: Root,
+  // The server reports why a sign-in failed in the address.
+  validateSearch: (search: Record<string, unknown>): { error?: string } =>
+    typeof search.error === "string" ? { error: search.error } : {},
+});
 const ruleRoute = createRoute({
   getParentRoute: () => root,
   path: "/rules/$ruleId",

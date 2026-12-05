@@ -81,3 +81,7 @@ export class SyncError extends Error {
     this.problem = { code, params };
   }
 }
+
+/** Only the type, as messages of unexpected errors can contain calendar content or tokens. */
+export const errorType = (error: unknown) =>
+  error instanceof Error ? error.name : typeof error;

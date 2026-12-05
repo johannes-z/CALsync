@@ -67,7 +67,10 @@ export function loadConfig(env: Record<string, string | undefined>) {
     try {
       loginProviders.push(loginProvider(id));
     } catch (error) {
-      skippedProviders.push({ id, reason: (error as Error).message });
+      skippedProviders.push({
+        id,
+        reason: error instanceof Error ? error.message : String(error),
+      });
     }
   }
   return {

@@ -35,12 +35,11 @@ export function RuleRoute({ ruleId }: { ruleId?: string }) {
     await queries.invalidateQueries({ queryKey: ["rules"] });
     await navigate({ to: "/" });
   };
-  if (ruleId && !rule)
-    return rules.isPending ? null : <p>{t.rules.status.failed}</p>;
+  if (!initial) return rules.isPending ? null : <p>{t.rules.status.failed}</p>;
 
   return (
     <RulePanel
-      initial={initial!}
+      initial={initial}
       calendars={calendars}
       preview={preview}
       onDraft={onDraft}

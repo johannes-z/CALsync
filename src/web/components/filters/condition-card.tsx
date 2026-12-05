@@ -1,3 +1,4 @@
+import { hasText } from "../../lib/i18n.ts";
 import {
   Button,
   Input,
@@ -105,7 +106,7 @@ export function ConditionCard({
             aria-label={t.filters.value(label)}
             className={ui.segmented}
           >
-            {field.options!.map((option) => {
+            {field.options?.map((option) => {
               const on = condition.values.includes(option);
               return (
                 <button
@@ -122,7 +123,9 @@ export function ConditionCard({
                     })
                   }
                 >
-                  {t.filters.values[option] ?? option}
+                  {hasText(t.filters.values, option)
+                    ? t.filters.values[option]
+                    : option}
                 </button>
               );
             })}

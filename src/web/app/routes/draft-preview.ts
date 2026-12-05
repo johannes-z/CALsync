@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { useApi } from "../../hooks/context.ts";
 import { useCalendars, usePreview } from "../../stores/calendars.ts";
@@ -25,8 +25,7 @@ export function useDraftPreview<T extends RuleConfig | FeedConfig>(
   const request = toPreview && previewable(toPreview, writable);
   const result = useQuery({
     queryKey: ["preview", kind, request],
-    queryFn: () => preview(request!),
-    enabled: request !== null,
+    queryFn: request ? () => preview(request) : skipToken,
     placeholderData: keepPreviousData,
   });
   // Stable, as usePreview hands every new value to the calendar, which renders this again.

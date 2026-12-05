@@ -105,11 +105,10 @@ export function CalendarPage({ children }: { children: ReactNode }) {
   });
   const calendars = calendarOptions(accounts.data ?? []);
   const colorOf = (id: string) =>
-    calendars.find((calendar) => calendar.id === id)?.color ??
-    GOOGLE_COLORS[0]!;
+    calendars.find((calendar) => calendar.id === id)?.color ?? GOOGLE_COLORS[0];
   const colorByName = (name: string) =>
     calendars.find((calendar) => calendar.name === name)?.color ??
-    GOOGLE_COLORS[0]!;
+    GOOGLE_COLORS[0];
 
   const inRange = (event: { start: string; end: string; allDay: boolean }) => {
     const start = event.allDay

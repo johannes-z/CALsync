@@ -1,3 +1,4 @@
+import { errorType } from "./event.ts";
 import { Value } from "@sinclair/typebox/value";
 import { type Static, t } from "elysia";
 
@@ -22,8 +23,11 @@ export function readSettings(json: string): Settings {
   let stored: Record<string, unknown> = {};
   try {
     stored = JSON.parse(json);
-  } catch {
-    // Replaced on the next change.
+  } catch (error) {
+    // Defaults until the next change replaces it.
+    console.error(
+      JSON.stringify({ event: "settings-unreadable", type: errorType(error) }),
+    );
   }
   const settings = { ...DEFAULT_SETTINGS };
   for (const key of Object.keys(settings) as (keyof Settings)[]) {

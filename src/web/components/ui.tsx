@@ -94,7 +94,7 @@ export function RowText({
   );
 }
 
-export function Segmented<T extends string>({
+export function Segmented<T extends string | number>({
   label,
   options,
   value,

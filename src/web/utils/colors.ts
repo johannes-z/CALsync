@@ -11,37 +11,39 @@ export const GOOGLE_COLORS = [
   "#3f51b5",
   "#0b8043",
   "#d50000",
-];
+] as const;
 
 type Rgb = [number, number, number];
 
-const parse = (hex: string): Rgb =>
-  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+const channel = (hex: string, at: number) =>
+  Number.parseInt(hex.slice(at, at + 2), 16);
+const parse = (hex: string): Rgb => [
+  channel(hex, 1),
+  channel(hex, 3),
+  channel(hex, 5),
+];
 const format = (rgb: Rgb) =>
   `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
 
 function mix(from: string, to: string, amount: number) {
-  const [a, b] = [parse(from), parse(to)];
-  return format(a.map((value, i) => value + (b[i]! - value) * amount) as Rgb);
+  const [[r1, g1, b1], [r2, g2, b2]] = [parse(from), parse(to)];
+  const between = (a: number, b: number) => a + (b - a) * amount;
+  return format([between(r1, r2), between(g1, g2), between(b1, b2)]);
 }
 
 function luminance(hex: string) {
-  const [r, g, b] = parse(hex).map((value) => {
-    const channel = value / 255;
-    return channel <= 0.03928
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const linear = (value: number) => {
+    const share = value / 255;
+    return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = parse(hex);
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
 /** WCAG contrast ratio, from 1 to 21. */
 export function contrast(a: string, b: string) {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
-    number,
-    number,
-  ];
-  return (light + 0.05) / (dark + 0.05);
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
 /** Turns the other way on a light background in dark mode, as for a pale calendar color. */

@@ -241,8 +241,12 @@ export function parseFeed(text: string, from: Date, to: Date): CalendarEvent[] {
   return events;
 }
 
-const recurrenceId = (component: ICAL.Component) =>
-  component.getFirstPropertyValue("recurrence-id") as ICAL.Time;
+function recurrenceId(component: ICAL.Component) {
+  const value = component.getFirstPropertyValue("recurrence-id");
+  if (!(value instanceof ICAL.Time))
+    throw new SyncError("failed", "feedUnreadable");
+  return value;
+}
 
 /** Feeds may give the same moment in UTC in one place and in local time in another. */
 const occurrenceId = (time: ICAL.Time) =>
@@ -252,7 +256,8 @@ const occurrenceId = (time: ICAL.Time) =>
 function checkTimeZone(component: ICAL.Component) {
   for (const name of ["dtstart", "dtend"]) {
     const property = component.getFirstProperty(name);
-    const time = property?.getFirstValue() as ICAL.Time | undefined;
+    const value = property?.getFirstValue();
+    const time = value instanceof ICAL.Time ? value : undefined;
     if (
       property?.getParameter("tzid") &&
       time?.zone === ICAL.Timezone.localTimezone

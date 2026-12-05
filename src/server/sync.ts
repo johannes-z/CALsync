@@ -1,7 +1,12 @@
 import type { Problem } from "../problems.ts";
 import { connect, type Services } from "./accounts.ts";
 import { sha256 } from "./crypto.ts";
-import { type CalendarEvent, type EventCopy, SyncError } from "./event.ts";
+import {
+  type CalendarEvent,
+  type EventCopy,
+  errorType,
+  SyncError,
+} from "./event.ts";
 import { compileFilters, toCopy } from "./filter.ts";
 import {
   type Connect,
@@ -78,6 +83,16 @@ const isRemoved = (config: RuleConfig) => (copy: CopyRow) =>
   !config.sources.includes(copy.sourceId) ||
   !config.destinations.includes(copy.calendarId);
 
+const logSyncError = (ruleId: string, error: unknown) =>
+  console.error(
+    JSON.stringify({ event: "sync-error", ruleId, type: errorType(error) }),
+  );
+
+/** Failures of a run are stored with it. A SyncError that escapes means the rule was deleted meanwhile. */
+const logEscaped = (ruleId: string) => (error: unknown) => {
+  if (!(error instanceof SyncError)) logSyncError(ruleId, error);
+};
+
 export class Synchronizer {
   private readonly running = new Map<string, Promise<unknown>>();
 
@@ -103,11 +118,10 @@ export class Synchronizer {
         "SELECT id FROM rules WHERE next_run_at <= $now AND (config ->> 'enabled' = 1 OR cleanup IS NOT NULL)",
       )
       .all({ now });
-    // Settled, as a rule can be deleted between the query and its run.
-    await Promise.allSettled(
+    await Promise.all(
       due
         .filter(({ id }) => !this.running.has(id))
-        .map(({ id }) => this.sync(id)),
+        .map(({ id }) => this.sync(id).catch(logEscaped(id))),
     );
   }
 
@@ -121,7 +135,7 @@ export class Synchronizer {
         WHERE id = $ruleId AND cleanup IS NOT 'rule'`,
       )
       .run({ ruleId, cleanup });
-    this.sync(ruleId).catch(() => {}); // Failures are stored with the run.
+    this.sync(ruleId).catch(logEscaped(ruleId));
   }
 
   /** For calendars that can no longer be reached. */
@@ -186,15 +200,7 @@ export class Synchronizer {
         error instanceof SyncError
           ? error.problem
           : { code: "unexpected", params: {} };
-      // Only the type: messages of unexpected errors could contain calendar content.
-      if (!(error instanceof SyncError))
-        console.error(
-          JSON.stringify({
-            event: "sync-error",
-            ruleId,
-            type: String((error as Error)?.name),
-          }),
-        );
+      if (!(error instanceof SyncError)) logSyncError(ruleId, error);
     }
 
     const failures = result.status === "failed" ? rule.failures + 1 : 0;

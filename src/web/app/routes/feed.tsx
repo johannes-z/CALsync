@@ -16,22 +16,22 @@ export function FeedRoute({ feedId }: { feedId?: string }) {
   const feeds = useQuery({ queryKey: ["feeds"], queryFn: () => api.feeds() });
   const [blank] = useState(() => newFeed(timeZone()));
   const feed = feeds.data?.find((item) => item.id === feedId) ?? null;
+  const initial = feedId ? (feed?.config ?? null) : blank;
   const { onDraft, preview } = useDraftPreview<FeedConfig>(
     "feed",
-    feedId ? (feed?.config ?? null) : blank,
+    initial,
     (config) => api.previewFeed(config),
   );
   const done = async () => {
     await queries.invalidateQueries({ queryKey: ["feeds"] });
     await navigate({ to: "/" });
   };
-  if (feedId && !feed)
-    return feeds.isPending ? null : <p>{t.rules.status.failed}</p>;
+  if (!initial) return feeds.isPending ? null : <p>{t.rules.status.failed}</p>;
 
   return (
     <FeedPanel
       feed={feed}
-      initial={blank}
+      initial={initial}
       calendars={calendars}
       preview={preview}
       onDraft={onDraft}
@@ -40,12 +40,12 @@ export function FeedRoute({ feedId }: { feedId?: string }) {
         else await api.createFeed(config);
         await done();
       }}
-      onNewLink={async () => {
-        await api.newFeedLink(feed!.id);
+      onNewLink={async (id) => {
+        await api.newFeedLink(id);
         await queries.invalidateQueries({ queryKey: ["feeds"] });
       }}
-      onDelete={async () => {
-        await api.deleteFeed(feed!.id);
+      onDelete={async (id) => {
+        await api.deleteFeed(id);
         await done();
       }}
     />

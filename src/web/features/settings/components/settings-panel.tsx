@@ -33,14 +33,14 @@ export function SettingsPanel() {
       <ErrorBar>{error}</ErrorBar>
       <div className={styles.field}>
         <span className={ui.label}>{t.settings.weekStart}</span>
-        <Segmented
+        <Segmented<WeekStart>
           label={t.settings.weekStart}
-          value={String(settings.weekStart)}
-          options={[1, 0, 6].map((day) => ({
-            value: String(day),
-            label: t.settings.weekdays[day]!,
+          value={settings.weekStart}
+          options={([1, 0, 6] as const).map((day) => ({
+            value: day,
+            label: t.settings.weekdays[day],
           }))}
-          onChange={(day) => change({ weekStart: Number(day) as WeekStart })}
+          onChange={(weekStart) => change({ weekStart })}
         />
       </div>
       <div className={styles.field}>

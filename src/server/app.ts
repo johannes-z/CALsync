@@ -8,7 +8,7 @@ import {
 import { type Problem, problemBody } from "../problems.ts";
 import { authRoutes, findUser } from "./auth.ts";
 import { sha256 } from "./crypto.ts";
-import { SyncError } from "./event.ts";
+import { errorType, SyncError } from "./event.ts";
 import { feedRoutes, publicFeedRoute } from "./feed.ts";
 import { configProblem, FeedConfig, RuleConfig } from "./rule.ts";
 import { preview, viewEvents } from "./read.ts";
@@ -410,7 +410,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
       console.error(
         JSON.stringify({
           event: "request-error",
-          type: String((error as Error)?.name),
+          type: errorType(error),
         }),
       );
       return status(500, problemBody("unexpected"));

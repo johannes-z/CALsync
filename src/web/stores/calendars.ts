@@ -45,7 +45,10 @@ export function calendarOptions(accounts: Account[]): CalendarOption[] {
       // A feed has no color until one is chosen.
       .map((calendar, index) => ({
         ...calendar,
-        color: calendar.color ?? GOOGLE_COLORS[index % GOOGLE_COLORS.length]!,
+        color:
+          calendar.color ??
+          GOOGLE_COLORS[index % GOOGLE_COLORS.length] ??
+          GOOGLE_COLORS[0],
       }))
   );
 }

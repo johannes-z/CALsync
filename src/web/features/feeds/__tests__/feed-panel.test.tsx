@@ -49,6 +49,7 @@ describe("FeedPanel", () => {
     await show(
       <FeedPanel
         feed={feed}
+        initial={feed.config}
         calendars={calendars}
         preview={null}
         onDraft={() => {}}
@@ -71,6 +72,7 @@ describe("FeedPanel", () => {
     await show(
       <FeedPanel
         feed={feed}
+        initial={feed.config}
         calendars={calendars}
         preview={null}
         onDraft={() => {}}

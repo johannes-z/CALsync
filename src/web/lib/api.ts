@@ -69,32 +69,31 @@ const isProblem = (value: unknown): value is Problem =>
   "code" in value &&
   "params" in value;
 
+type Response<T> =
+  { data: T; error: null } | { data: null; error: { value: unknown } };
+
 async function unwrap<T>(
-  request: Promise<{ data: T; error: { value: unknown } | null }>,
-): Promise<NonNullable<T>> {
-  const { data, error } = await request;
-  if (error) {
+  request: Response<T> | Promise<Response<T>>,
+): Promise<T> {
+  const response = await request;
+  if (response.error) {
+    const { value } = response.error;
     throw new ProblemError(
-      isProblem(error.value) ? error.value : { code: "unexpected", params: {} },
+      isProblem(value) ? value : { code: "unexpected", params: {} },
     );
   }
-  return data as NonNullable<T>;
+  return response.data;
 }
 
 export function createApi(origin = location.origin): Api {
   const { api } = client(origin);
-  const done = async (
-    request: Promise<{ data: unknown; error: { value: unknown } | null }>,
-  ) => {
+  const done = async (request: Promise<Response<unknown>>) => {
     await unwrap(request);
   };
   return {
     async me() {
-      const { data, status } = await api.me.get();
-      if (status === 401) return null;
-      return unwrap(
-        Promise.resolve({ data, error: data ? null : { value: null } }),
-      );
+      const response = await api.me.get();
+      return response.status === 401 ? null : unwrap(response);
     },
     loginProviders: () => unwrap(api["login-providers"].get()),
     saveSettings: (settings) => done(api.settings.put(settings)),
