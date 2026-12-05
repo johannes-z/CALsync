@@ -134,7 +134,6 @@ export function connectGoogle({
   const eventsPath = (calendarId: string) =>
     `/calendars/${encodeURIComponent(calendarId)}/events`;
 
-  /** Whether the event exists and was created by this rule. */
   async function owns(
     calendarId: string,
     eventId: string,

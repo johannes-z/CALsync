@@ -65,7 +65,6 @@ export const Filter = t.Object({
   ),
 });
 
-/** Which events are used. Shared by rules and feeds. */
 const selection = {
   sources: t.Array(t.String(), {
     minItems: 1,
@@ -79,7 +78,6 @@ const selection = {
   otherwise: literals("include", "exclude"),
 };
 
-/** Which texts are passed on. Shared by rules and feeds. */
 const texts = {
   /** May contain {event_name} and {calendar_name}. */
   title: t.String({ minLength: 1, maxLength: 200 }),

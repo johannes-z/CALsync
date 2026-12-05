@@ -385,6 +385,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
       },
     )
     .use(feedRoutes(services, checkConfig))
+    // shortcut: only the latest 200 runs are listed, add paging when people need older history.
     .get("/runs", ({ user }) =>
       db
         .query<RunRow, { userId: string }>(
@@ -429,7 +430,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
     .use(api);
 }
 
-/** The interface's addresses. Each serves the same page, which then opens the right panel. */
+/** Each serves the same page, which then opens the right panel. */
 export const PAGE_PATHS = [
   "/",
   "/accounts",
@@ -439,10 +440,7 @@ export const PAGE_PATHS = [
   "/settings",
 ];
 
-/**
- * Serves the API, and the interface beside it unless `page` is null. Bun bundles the page on
- * start. In development, scripts/dev.ts serves the page itself, with hot reloading.
- */
+/** In development `page` is null, as scripts/dev.ts serves it with hot reloading. */
 export function serve(
   app: { fetch: (request: Request) => Response | Promise<Response> },
   page: Bun.HTMLBundle | null,

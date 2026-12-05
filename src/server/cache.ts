@@ -1,8 +1,4 @@
-/**
- * Every calendar's events, so that the calendar view, previews and published feeds need not
- * wait for Google or a feed server. Kept in memory only: event content is never written to the
- * database. Syncs keep the part they read up to date, and a full read every few minutes the rest.
- */
+// Kept in memory only, as event content is never written to the database.
 import type { Problem } from "../problems.ts";
 import { connect, type Services } from "./accounts.ts";
 import { type CalendarEvent, SyncError } from "./event.ts";
@@ -11,7 +7,6 @@ import { connections, readSources } from "./read.ts";
 const DAY = 86_400_000;
 /** From before the oldest past a rule copies to after the furthest future it can. */
 const WINDOW = { back: 90, ahead: 400 };
-/** How old a full read may get before the next one. */
 export const REFRESH_MINUTES = 15;
 
 interface Entry {
@@ -40,7 +35,7 @@ export function eventCache(services: Services) {
 function createCache(services: Services) {
   const entries = new Map<string, Entry>();
 
-  /** Reads a calendar's whole window. A failure keeps the events read before. */
+  /** A failure keeps the events read before. */
   function refresh(calendarId: string): Promise<void> {
     const current = entries.get(calendarId);
     if (current?.reading) return current.reading;
@@ -82,10 +77,7 @@ function createCache(services: Services) {
   }
 
   return {
-    /**
-     * A calendar's events in a range, with the problem of its last read, if any.
-     * Ranges beyond the window are read directly, without keeping them.
-     */
+    /** Ranges beyond the window are read directly, without keeping them. */
     async read(
       calendarId: string,
       from: Date,
@@ -145,10 +137,8 @@ function createCache(services: Services) {
 
     refresh,
 
-    /** Reads every calendar again. */
     refreshAll: () => Promise.all(allCalendars().map(refresh)).then(() => {}),
 
-    /** Reads again the calendars whose last full read is older than REFRESH_MINUTES. */
     refreshStale(now = Date.now()) {
       const due = allCalendars().filter(
         (id) => (entries.get(id)?.readAt ?? 0) < now - REFRESH_MINUTES * 60_000,

@@ -13,7 +13,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { ArrowSyncRegular, CalendarRegular } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   type PreviewEvent,
   ProblemError,
@@ -102,7 +102,6 @@ export interface ExistingRule {
   onDeleteRule: () => Promise<void>;
 }
 
-/** Edits a rule. Every change is passed on, so the calendar can preview it. */
 export function RulePanel({
   initial,
   calendars,
@@ -131,14 +130,14 @@ export function RulePanel({
     null,
   );
 
-  useEffect(() => onDraft(draft), [draft, onDraft]);
+  const update = (next: RuleConfig) => {
+    setDraft(next);
+    onDraft(next);
+  };
   const change = (changes: Partial<RuleConfig>) =>
-    setDraft((current) => ({ ...current, ...changes }));
+    update({ ...draft, ...changes });
   const appearance = (changes: Partial<RuleConfig["appearance"]>) =>
-    setDraft((current) => ({
-      ...current,
-      appearance: { ...current.appearance, ...changes },
-    }));
+    update({ ...draft, appearance: { ...draft.appearance, ...changes } });
 
   if (editing !== null)
     return (

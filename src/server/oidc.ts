@@ -8,11 +8,7 @@ interface Client {
 
 const discovered = new Map<string, Promise<oidc.Configuration>>();
 
-/**
- * Sends the client's credentials in a Basic header, as Authelia expects by default.
- * openid-client's own version also encodes the dots of a client ID, which Google does not decode:
- * it then reports that the client does not exist. Plain URL encoding works with both.
- */
+// openid-client's own version also encodes a client ID's dots, which Google does not decode.
 const basicAuth =
   (clientId: string, clientSecret: string): oidc.ClientAuth =>
   (_server, _client, _body, headers) => {
@@ -20,7 +16,7 @@ const basicAuth =
     headers.set("authorization", `Basic ${btoa(credentials)}`);
   };
 
-/** Loads an issuer's metadata once. A failed attempt is not remembered. */
+/** A failed attempt is not remembered. */
 export function discover({
   issuer,
   clientId,

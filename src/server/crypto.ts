@@ -1,4 +1,3 @@
-/** Encrypts short secrets (tokens, feed addresses, login state) with AES-256-GCM. */
 export class Vault {
   private constructor(private readonly key: CryptoKey) {}
 

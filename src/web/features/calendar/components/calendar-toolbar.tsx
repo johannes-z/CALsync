@@ -23,7 +23,6 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
   },
   summary: { color: tokens.colorNeutralForeground3 },
-  // As in the plan's calendar board.
   tabs: {
     display: "flex",
     padding: "3px",

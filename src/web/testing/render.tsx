@@ -6,19 +6,16 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import type { Api } from "../../src/web/lib/api.ts";
-import { Providers } from "../../src/web/app/provider.tsx";
-import type { Language } from "../../src/problems.ts";
-import { DEFAULT_SETTINGS, type Settings } from "../../src/web/lib/settings.ts";
+import type { Api } from "../lib/api.ts";
+import { Providers } from "../app/provider.tsx";
+import { createQueryClient } from "../lib/react-query.ts";
+import type { Language } from "../../problems.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../lib/settings.ts";
 
-// Fluent skips its animations without the Web Animations API. Happy DOM's version rejects
-// unhandled when an animation is cut short, as when a dialog closes.
+// Without it Fluent skips animations; Happy DOM's version rejects unhandled when a dialog closes.
 Reflect.deleteProperty(Element.prototype, "animate");
 
-/**
- * Everything components logged as errors or warnings, from the start, as React and Griffel
- * warn only once per problem. Still printed, for finding the cause.
- */
+/** Collected from the start, as React and Griffel warn only once per problem. */
 export const consoleProblems: unknown[] = [];
 for (const level of ["error", "warn"] as const) {
   const original = console[level];
@@ -42,12 +39,14 @@ export async function show(
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   await router.load();
+  const user = await api.me();
+  const queries = createQueryClient();
+  queries.setQueryData(
+    ["me"],
+    user && { ...user, settings: { ...user.settings, ...settings } },
+  );
   return render(
-    <Providers
-      language={language}
-      api={api}
-      initialSettings={{ ...DEFAULT_SETTINGS, ...settings }}
-    >
+    <Providers language={language} api={api} queries={queries}>
       <RouterProvider router={router} />
     </Providers>,
   );
@@ -90,7 +89,6 @@ export function stubApi(overrides: Partial<Api> = {}): Api {
   };
 }
 
-/** Records the calls of a callback. */
 export function spy<A extends unknown[], R = void>(result?: (...args: A) => R) {
   const calls: A[] = [];
   const fn = (...args: A) => {

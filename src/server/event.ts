@@ -1,6 +1,6 @@
 import { describe, type Problem, type ProblemCode } from "../problems.ts";
 
-/** One concrete occurrence. Recurring series are expanded by the providers. */
+/** Recurring series are expanded by the providers. */
 export interface CalendarEvent {
   /** Stable within its calendar, also when the occurrence is moved. */
   key: string;
@@ -20,7 +20,7 @@ export interface CalendarEvent {
   response: "accepted" | "tentative" | "declined" | "none";
 }
 
-/** What is written to a destination. Deliberately has no attendees: writing them sends invitations. */
+/** Deliberately has no attendees: writing them sends invitations. */
 export interface EventCopy {
   title: string;
   description: string;
@@ -41,7 +41,6 @@ export interface RemoteCalendar {
   writable: boolean;
 }
 
-/** An open connection to one calendar account. */
 export interface Connection {
   calendars(): Promise<RemoteCalendar[]>;
   /** Complete list of occurrences overlapping the range. Must throw rather than return a partial list. */

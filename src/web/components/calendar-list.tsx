@@ -55,7 +55,6 @@ function byAccount(calendars: CalendarOption[]) {
   return groups;
 }
 
-/** Shows or hides each calendar's events, grouped by account. */
 export function CalendarList({
   calendars,
   hidden,

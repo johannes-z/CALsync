@@ -1,8 +1,3 @@
-/**
- * The real app with a stand-in for Google and the login, for browser tests.
- * A control server lets tests set up calendars, sign in as someone and look at what was written.
- * The clock starts at a fixed time, so that screenshots always show the same week.
- */
 import { createApp, serve } from "../src/server/app.ts";
 import { loadConfig } from "../src/server/config.ts";
 import { Vault } from "../src/server/crypto.ts";
@@ -14,7 +9,7 @@ import { testConfig } from "../test/helpers.ts";
 import { APP_PORT, CONTROL_PORT, GOOGLE_PORT, NOW } from "./ports.ts";
 import page from "../src/web/index.html";
 
-// Time keeps running, from a fixed start.
+// A fixed start, so that screenshots always show the same week.
 const shift = Date.parse(NOW) - Date.now();
 const RealDate = Date;
 class ShiftedDate extends RealDate {

@@ -1,6 +1,5 @@
-/** Shared by the rule and feed routes: a draft's preview in the calendar. */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useApi } from "../../hooks/context.ts";
 import { useCalendars, usePreview } from "../../stores/calendars.ts";
 import type { FeedConfig, RuleConfig } from "../../utils/rule-config.ts";
@@ -8,35 +7,29 @@ import { previewable } from "../../utils/rule-config.ts";
 
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-function useDebounced<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
-}
-
-/** Previews a draft in the calendar, keeping the last preview while the draft is unfinished. */
+/** Keeps the last preview while the draft is unfinished. */
 export function useDraftPreview<T extends RuleConfig | FeedConfig>(
   kind: "rule" | "feed",
+  initial: T | null,
   preview: (
     config: T,
   ) => Promise<Awaited<ReturnType<ReturnType<typeof useApi>["previewRule"]>>>,
 ) {
   const { calendars } = useCalendars();
-  const [draft, setDraft] = useState<T | null>(null);
-  const writable = useMemo(
-    () => calendars.filter((c) => c.writable).map((c) => c.id),
-    [calendars],
-  );
-  const request = useDebounced(draft && previewable(draft, writable), 300);
+  const [edited, setEdited] = useState<T | null>(null);
+  const [settled, setSettled] = useState<T | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const draft = edited ?? initial;
+  const toPreview = settled ?? initial;
+  const writable = calendars.filter((c) => c.writable).map((c) => c.id);
+  const request = toPreview && previewable(toPreview, writable);
   const result = useQuery({
     queryKey: ["preview", kind, request],
     queryFn: () => preview(request!),
     enabled: request !== null,
     placeholderData: keepPreviousData,
   });
+  // Stable, as usePreview hands every new value to the calendar, which renders this again.
   const shown = useMemo(
     () =>
       draft && draft.sources.length > 0 && result.data
@@ -46,7 +39,11 @@ export function useDraftPreview<T extends RuleConfig | FeedConfig>(
   );
   usePreview(shown);
   return {
-    onDraft: useCallback((config: T) => setDraft(config), []),
+    onDraft: (config: T) => {
+      setEdited(config);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setSettled(config), 300);
+    },
     preview: shown?.events ?? null,
   };
 }

@@ -24,7 +24,6 @@ const useStyles = makeStyles({
   },
 });
 
-/** The side panel's start: calendars, rules, feeds, history. */
 export function HomePanel() {
   const ui = useUiStyles();
   const styles = useStyles();

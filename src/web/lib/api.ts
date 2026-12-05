@@ -1,11 +1,10 @@
-/** Everything the interface asks the server. Components get it through context, so tests can replace it. */
+// Components get the API through context, so tests can replace it.
 import { treaty } from "@elysiajs/eden";
 import type { App } from "../../server/app.ts";
 import type { Problem } from "../../problems.ts";
 import type { FeedConfig, RuleConfig } from "../utils/rule-config.ts";
 import type { Settings } from "./settings.ts";
 
-/** An error the server explained. Its problem can be shown in the user's language. */
 export class ProblemError extends Error {
   constructor(readonly problem: Problem) {
     super(problem.code);

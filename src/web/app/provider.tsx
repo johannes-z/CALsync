@@ -1,11 +1,16 @@
 import { FluentProvider } from "@fluentui/react-components";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import type { Language } from "../../problems.ts";
-import type { Api } from "../lib/api.ts";
+import type { Api, User } from "../lib/api.ts";
 import {
   applyTheme,
   DEFAULT_SETTINGS,
+  prefersDark,
   type Settings,
 } from "../lib/settings.ts";
 import {
@@ -13,89 +18,81 @@ import {
   DarkContext,
   LanguageContext,
   SettingsContext,
+  useApi,
+  useMe,
 } from "../hooks/context.ts";
 import { styleHooks } from "../lib/style-hooks.ts";
 import { darkTheme, lightTheme } from "../lib/theme.ts";
 
-function usePrefersDark() {
-  const [query] = useState(() =>
-    typeof matchMedia === "function"
-      ? matchMedia("(prefers-color-scheme: dark)")
-      : null,
-  );
-  const [dark, setDark] = useState(query?.matches ?? false);
-  useEffect(() => {
-    if (!query) return;
-    const update = () => setDark(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, [query]);
-  return dark;
+function subscribeToColorScheme(onChange: () => void) {
+  if (typeof matchMedia !== "function") return () => {};
+  const query = matchMedia("(prefers-color-scheme: dark)");
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
 export function Providers({
   api,
-  language: browser,
-  initialSettings = DEFAULT_SETTINGS,
+  queries,
+  language,
   children,
 }: {
   api: Api;
-  /** The browser's language, used unless the settings choose one. */
+  queries: QueryClient;
   language: Language;
-  /** Until the account's settings are loaded. */
-  initialSettings?: Settings;
   children: ReactNode;
 }) {
-  const [settings, setSettings] = useState(initialSettings);
-  const systemDark = usePrefersDark();
+  return (
+    <ApiContext.Provider value={api}>
+      <QueryClientProvider client={queries}>
+        <SettingsProvider browserLanguage={language}>
+          {children}
+        </SettingsProvider>
+      </QueryClientProvider>
+    </ApiContext.Provider>
+  );
+}
+
+function SettingsProvider({
+  browserLanguage,
+  children,
+}: {
+  browserLanguage: Language;
+  children: ReactNode;
+}) {
+  const api = useApi();
+  const queries = useQueryClient();
+  const settings = useMe().data?.settings ?? DEFAULT_SETTINGS;
+  const systemDark = useSyncExternalStore(subscribeToColorScheme, prefersDark);
   const dark =
     settings.theme === "system" ? systemDark : settings.theme === "dark";
-  const language = settings.language ?? browser;
+  const language = settings.language ?? browserLanguage;
   useEffect(() => applyTheme(dark), [dark]);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
-  const [queries] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          // Errors are shown, and most come back on a second try anyway.
-          queries: {
-            retry: false,
-            refetchOnWindowFocus: true,
-            staleTime: 10_000,
-          },
-        },
-      }),
-  );
+
   async function change(changes: Partial<Settings>) {
     const next = { ...settings, ...changes };
-    setSettings(next);
-    // The account's settings, as read with the user, follow without reloading them.
-    queries.setQueryData(
-      ["me"],
-      (user: { settings: Settings } | null | undefined) =>
-        user ? { ...user, settings: next } : user,
+    queries.setQueryData<User | null>(["me"], (user) =>
+      user ? { ...user, settings: next } : user,
     );
     await api.saveSettings(next);
   }
+
   return (
-    <SettingsContext.Provider value={{ settings, change, load: setSettings }}>
-      <ApiContext.Provider value={api}>
-        <LanguageContext.Provider value={language}>
-          <DarkContext.Provider value={dark}>
-            <QueryClientProvider client={queries}>
-              <FluentProvider
-                theme={dark ? darkTheme : lightTheme}
-                applyStylesToPortals
-                customStyleHooks_unstable={styleHooks}
-              >
-                {children}
-              </FluentProvider>
-            </QueryClientProvider>
-          </DarkContext.Provider>
-        </LanguageContext.Provider>
-      </ApiContext.Provider>
+    <SettingsContext.Provider value={{ settings, change }}>
+      <LanguageContext.Provider value={language}>
+        <DarkContext.Provider value={dark}>
+          <FluentProvider
+            theme={dark ? darkTheme : lightTheme}
+            applyStylesToPortals
+            customStyleHooks_unstable={styleHooks}
+          >
+            {children}
+          </FluentProvider>
+        </DarkContext.Provider>
+      </LanguageContext.Provider>
     </SettingsContext.Provider>
   );
 }

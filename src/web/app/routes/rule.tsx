@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { RulePanel } from "../../features/rules/components/rule-panel.tsx";
 import { useApi, useText } from "../../hooks/context.ts";
 import { useCalendars } from "../../stores/calendars.ts";
@@ -22,10 +23,14 @@ export function RuleRoute({ ruleId }: { ruleId?: string }) {
         ? 1000
         : 15_000,
   });
-  const { onDraft, preview } = useDraftPreview<RuleConfig>("rule", (config) =>
-    api.previewRule(config),
-  );
+  const [blank] = useState(() => newRule(timeZone()));
   const rule = rules.data?.find((item) => item.id === ruleId);
+  const initial = ruleId ? (rule?.config ?? null) : blank;
+  const { onDraft, preview } = useDraftPreview<RuleConfig>(
+    "rule",
+    initial,
+    (config) => api.previewRule(config),
+  );
   const done = async () => {
     await queries.invalidateQueries({ queryKey: ["rules"] });
     await navigate({ to: "/" });
@@ -35,8 +40,7 @@ export function RuleRoute({ ruleId }: { ruleId?: string }) {
 
   return (
     <RulePanel
-      key={ruleId ?? "new"}
-      initial={rule?.config ?? newRule(timeZone())}
+      initial={initial!}
       calendars={calendars}
       preview={preview}
       onDraft={onDraft}

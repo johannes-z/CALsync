@@ -1,13 +1,4 @@
-/**
- * Development: the interface with hot reloading, and the API in a second process that restarts
- * when server code changes. Bun cannot leave the interface out of a server's watched files, so
- * one process would restart, and reload the page, on every edit of the interface.
- *
- *   bun scripts/dev.ts [server entry]     default src/server/main.ts, or test/demo.ts
- *   bun scripts/dev.ts --interface-only   with the API started separately, as by VS Code
- *
- * The page is served at PUBLIC_URL. The API listens on API_PORT, default 3001.
- */
+// The API runs in a second process, as one process would restart and reload the page on every interface edit.
 import { PAGE_PATHS } from "../src/server/app.ts";
 import page from "../src/web/index.html";
 

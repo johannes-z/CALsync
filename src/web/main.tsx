@@ -8,8 +8,7 @@ const language = browserLanguage(navigator.languages);
 // Until the account's settings are known.
 applyTheme(prefersDark());
 document.documentElement.lang = language;
-// Kept across hot updates, so that the page keeps its state. Bun reports React itself as changed
-// on the first edit after starting, which without this would reload the page.
+// Kept across hot updates: Bun reports React as changed on the first edit, which would reload the page.
 const root = (import.meta.hot.data.root ??= createRoot(
   document.getElementById("root")!,
 ));

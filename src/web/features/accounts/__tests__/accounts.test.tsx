@@ -1,10 +1,10 @@
 /** @jest-environment happy-dom */
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { ProblemError } from "../../src/web/lib/api.ts";
-import { AccountsPanel } from "../../src/web/features/accounts/components/accounts-panel.tsx";
-import { FeedForm } from "../../src/web/features/accounts/components/feed-form.tsx";
-import { show, spy } from "./render.tsx";
+import { ProblemError } from "../../../lib/api.ts";
+import { AccountsPanel } from "../components/accounts-panel.tsx";
+import { FeedForm } from "../components/feed-form.tsx";
+import { show, spy } from "../../../testing/render.tsx";
 
 const accounts = [
   {

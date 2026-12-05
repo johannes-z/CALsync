@@ -24,7 +24,7 @@ export interface User {
   name: string;
 }
 
-/** What must survive the trip to the identity provider. Kept encrypted in a cookie. */
+/** Kept encrypted in a cookie during the trip to the identity provider. */
 interface Login {
   /** A login provider, or null when connecting a Google calendar account. */
   provider: string | null;
@@ -59,10 +59,7 @@ export function findUser(services: Services, token: unknown): User | null {
   return user && isAllowed(services, user) ? user : null;
 }
 
-/**
- * Says why a sign-in failed. Provider errors carry a code and a description, never tokens,
- * so they are safe to log.
- */
+/** Provider errors carry a code and a description, never tokens, so they are safe to log. */
 function logLoginError(step: string, error: unknown) {
   const details = error as Record<string, unknown> & Error;
   console.error(

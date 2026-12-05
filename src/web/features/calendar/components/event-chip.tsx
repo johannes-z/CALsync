@@ -52,7 +52,6 @@ const useStyles = makeStyles({
   },
 });
 
-/** One event in the week or month view. Its accessible name includes its time and note. */
 export function EventChip({
   event,
   now,

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { FeedPanel } from "../../features/feeds/components/feed-panel.tsx";
 import { useApi, useText } from "../../hooks/context.ts";
 import { useCalendars } from "../../stores/calendars.ts";
@@ -13,10 +14,13 @@ export function FeedRoute({ feedId }: { feedId?: string }) {
   const navigate = useNavigate();
   const { calendars } = useCalendars();
   const feeds = useQuery({ queryKey: ["feeds"], queryFn: () => api.feeds() });
-  const { onDraft, preview } = useDraftPreview<FeedConfig>("feed", (config) =>
-    api.previewFeed(config),
-  );
+  const [blank] = useState(() => newFeed(timeZone()));
   const feed = feeds.data?.find((item) => item.id === feedId) ?? null;
+  const { onDraft, preview } = useDraftPreview<FeedConfig>(
+    "feed",
+    feedId ? (feed?.config ?? null) : blank,
+    (config) => api.previewFeed(config),
+  );
   const done = async () => {
     await queries.invalidateQueries({ queryKey: ["feeds"] });
     await navigate({ to: "/" });
@@ -26,9 +30,8 @@ export function FeedRoute({ feedId }: { feedId?: string }) {
 
   return (
     <FeedPanel
-      key={feedId ?? "new"}
       feed={feed}
-      initial={newFeed(timeZone())}
+      initial={blank}
       calendars={calendars}
       preview={preview}
       onDraft={onDraft}

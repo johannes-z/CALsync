@@ -78,10 +78,7 @@ async function refreshGoogle(config: Config, refreshToken: string) {
   }
 }
 
-/**
- * Reads the account's calendar list and stores it. A calendar that disappeared is dropped,
- * unless a rule or feed uses it or copies are recorded for it: those still need it to be cleaned up.
- */
+/** A vanished calendar is kept while a rule, feed or recorded copy uses it, for cleaning up. */
 export async function refreshCalendars(
   services: Services,
   account: Account,

@@ -28,7 +28,6 @@ const useStyles = makeStyles({
   },
 });
 
-/** Where the copies are, and deleting them with or without the rule. */
 export function CopiedEvents({
   count,
   destinations,

@@ -1,7 +1,7 @@
 import { Value } from "@sinclair/typebox/value";
 import { type Static, t } from "elysia";
 
-/** Preferences of a user, kept with the account so that they follow it to every device. */
+/** Kept with the account, so that they follow it to every device. */
 export const Settings = t.Object({
   /** The first day of a week, as JavaScript numbers days: 0 is Sunday. */
   weekStart: t.Union([t.Literal(0), t.Literal(1), t.Literal(6)]),

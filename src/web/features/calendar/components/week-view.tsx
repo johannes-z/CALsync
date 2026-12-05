@@ -1,5 +1,4 @@
 import { makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
-import { useEffect, useRef } from "react";
 import { useLanguage, useSettings, useText } from "../../../hooks/context.ts";
 import {
   addDays,
@@ -13,6 +12,11 @@ import type { ShownEvent } from "../utils/shown.ts";
 
 const HOUR = 54;
 const FIRST_HOUR_SHOWN = 7;
+
+// Defined once, so React calls it only when the element mounts.
+const scrollToFirstHour = (hours: HTMLDivElement | null) => {
+  if (hours) hours.scrollTop = FIRST_HOUR_SHOWN * HOUR;
+};
 
 const useStyles = makeStyles({
   scroller: { overflowX: "auto" },
@@ -97,10 +101,6 @@ export function WeekView({
   const { from } = visibleRange("week", anchor, weekStart);
   const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(from, offset));
   const today = startOfDay(now).getTime();
-  const hours = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (hours.current) hours.current.scrollTop = FIRST_HOUR_SHOWN * HOUR;
-  }, []);
   const locale = language === "de" ? "de-AT" : "en-GB";
 
   return (
@@ -155,7 +155,7 @@ export function WeekView({
             </div>
           ))}
         </div>
-        <div className={styles.hours} ref={hours}>
+        <div className={styles.hours} ref={scrollToFirstHour}>
           <div className={styles.row}>
             <div>
               {Array.from({ length: 24 }, (_, hour) => (

@@ -75,7 +75,6 @@ const useStyles = makeStyles({
   },
 });
 
-/** The color of a feed's calendar, picked from Google's colors. */
 function ColorPicker({
   name,
   color,
@@ -134,7 +133,6 @@ function ColorPicker({
   );
 }
 
-/** Connects, reconnects and removes accounts. */
 export function AccountsPanel({
   accounts,
   onRemove,

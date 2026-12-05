@@ -49,7 +49,6 @@ function runText(run: Run, t: Texts, describe: (error: unknown) => string) {
     : summary;
 }
 
-/** Past syncs, and confirming a sync that would delete many copies. */
 export function HistoryPanel({
   runs,
   rules,

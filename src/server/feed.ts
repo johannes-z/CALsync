@@ -57,7 +57,7 @@ async function renderFeed(services: Services, config: FeedConfig) {
   return `${calendar.toString()}\r\n`;
 }
 
-/** The link other calendar apps subscribe to. Its secret token is the only protection. */
+/** Its secret token is the only protection. */
 export const publicFeedRoute = (services: Services) =>
   new Elysia().get("/feeds/:file", async ({ params, status }) => {
     const feed = services.db
@@ -87,7 +87,7 @@ export const publicFeedRoute = (services: Services) =>
     }
   });
 
-/** Managing feeds. Must be used behind the sign-in check. */
+/** Must be used behind the sign-in check. */
 export function feedRoutes(
   services: Services,
   check: (userId: string, config: FeedConfig) => void,

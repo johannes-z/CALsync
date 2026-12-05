@@ -1,6 +1,4 @@
-/** Calendar and event colors. Events are drawn in shades of their calendar's color. */
-
-/** Google Calendar's colors. Event colors use them by their ID minus one. */
+/** Google Calendar's colors. An event's color ID is its index plus one. */
 export const GOOGLE_COLORS = [
   "#7986cb",
   "#33b679",
@@ -22,7 +20,6 @@ const parse = (hex: string): Rgb =>
 const format = (rgb: Rgb) =>
   `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
 
-/** `amount` of the way from `from` to `to`. */
 function mix(from: string, to: string, amount: number) {
   const [a, b] = [parse(from), parse(to)];
   return format(a.map((value, i) => value + (b[i]! - value) * amount) as Rgb);
@@ -47,10 +44,7 @@ export function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/**
- * The first shade of `base` towards `target`, from `start`, that is readable on `background`.
- * On a light background in dark mode, as for a pale calendar color, it turns the other way.
- */
+/** Turns the other way on a light background in dark mode, as for a pale calendar color. */
 function readable(
   base: string,
   target: string,
@@ -68,7 +62,6 @@ function readable(
     : opposite;
 }
 
-/** An event's background and text, in shades of its calendar's color. Past events are fainter. */
 export function eventColors(base: string, dark: boolean, past: boolean) {
   const surface = dark ? "#17181a" : "#ffffff";
   const background = mix(

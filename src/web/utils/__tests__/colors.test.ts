@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { calendarOptions } from "../../src/web/stores/calendars.ts";
-import {
-  contrast,
-  eventColors,
-  GOOGLE_COLORS,
-} from "../../src/web/utils/colors.ts";
+import { contrast, eventColors, GOOGLE_COLORS } from "../colors.ts";
 
 /** Google's calendar colors, also the light and pale ones people often pick. */
 const COLORS = [
@@ -36,32 +31,5 @@ describe("event colors", () => {
     expect(eventColors("#9fc6e7", true, true).background).not.toBe(
       work.background,
     );
-  });
-});
-
-describe("calendar colors", () => {
-  test("a calendar's own color is used, and one without gets one of Google's", () => {
-    const options = calendarOptions([
-      {
-        id: "g",
-        provider: "google",
-        name: "me@example.com",
-        problem: null,
-        calendars: [
-          { id: "familie", name: "Familie", color: "#cd74e6", writable: true },
-        ],
-      },
-      {
-        id: "f",
-        provider: "ics",
-        name: "corner4",
-        problem: null,
-        calendars: [
-          { id: "corner4", name: "corner4", color: null, writable: false },
-        ],
-      },
-    ]);
-    expect(options[0]?.color).toBe("#cd74e6");
-    expect(GOOGLE_COLORS).toContain(options[1]!.color);
   });
 });

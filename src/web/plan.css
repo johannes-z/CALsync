@@ -1,4 +1,4 @@
-/* The UI plan's colors for controls, used by styleHooks.ts. Dark is the plan's, light follows it. */
+/* The UI plan's control colors: dark from the plan, light derived from it. */
 :root {
   --cs-page: #f4f5f6;
   --cs-fg: #1b1c1e;
@@ -40,7 +40,6 @@
   --cs-option-hover: #eceef0;
 }
 
-/* Set from the settings, which may follow the system. See settings.ts. */
 :root[data-theme="dark"] {
   --cs-page: #101112;
   --cs-fg: #f2f3f4;

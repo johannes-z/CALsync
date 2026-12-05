@@ -89,8 +89,7 @@ export async function startFakeGoogle(port = 0) {
         return Response.redirect(target.href);
       }
       if (path === "/token") {
-        // Credentials in a Basic header only, as Authelia wants them, and not percent-decoded, as
-        // Google reads them. Real client IDs contain dots, which must not arrive as %2E.
+        // Not percent-decoded, as at Google: client IDs contain dots, which must not arrive as %2E.
         const [id, secret] = Buffer.from(
           request.headers.get("authorization")?.replace(/^Basic /, "") ?? "",
           "base64",
@@ -233,7 +232,6 @@ export async function startFakeGoogle(port = 0) {
     },
     addCalendar: (id: string) => calendars.set(id, new Map()),
     removeCalendar: (id: string) => calendars.delete(id),
-    /** Starts over with empty calendars of these names. */
     reset(ids: string[]) {
       calendars.clear();
       for (const id of ids) calendars.set(id, new Map());

@@ -1,11 +1,7 @@
 import type { BunPlugin } from "bun";
 import { dirname, join } from "node:path";
 
-/**
- * Bun's development bundler runs TanStack Router's ES modules in an order that breaks on a
- * circular import between two of them, so the page fails to load with hot reloading on.
- * Their CommonJS build handles the circle. Only used by the development server.
- */
+// Bun's dev bundler breaks on a circular import in TanStack Router's ES modules; the CommonJS build works.
 const routerCommonJs: BunPlugin = {
   name: "tanstack-router-core-cjs",
   async setup(build) {

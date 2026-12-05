@@ -25,7 +25,6 @@ const GROUPS: (keyof Texts["filters"]["groups"])[] = [
   "status",
 ];
 
-/** All fields, grouped by topic. */
 export function AddConditionMenu({
   onAdd,
 }: {

@@ -1,4 +1,3 @@
-/** Texts made from data: names of rules and calendars, statuses, summaries and times. */
 import type { Rule } from "../lib/api.ts";
 import type { CalendarOption } from "../components/calendar-list.tsx";
 import type { Texts } from "../lib/i18n.ts";
@@ -33,7 +32,7 @@ export const direction = (
 ) =>
   `${calendarNames(config.sources, calendars)} → ${calendarNames(config.destinations, calendars)}`;
 
-/** A rule's name, or its direction for a rule without one. */
+/** A rule without a name is named by its direction. */
 export const ruleName = (config: Rule["config"], calendars: CalendarOption[]) =>
   config.name.trim() || direction(config, calendars);
 

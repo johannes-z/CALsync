@@ -151,7 +151,6 @@ function localPart(
   );
 }
 
-/** Fills in the placeholders of a name template. */
 export function copyTitle(
   event: CalendarEvent,
   calendarName: string,

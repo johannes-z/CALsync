@@ -8,7 +8,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { CopyRegular } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Feed, PreviewEvent } from "../../../lib/api.ts";
 import type { CalendarOption } from "../../../components/calendar-list.tsx";
 import { useDescribe, useText } from "../../../hooks/context.ts";
@@ -43,7 +43,6 @@ const useStyles = makeStyles({
   switch: { justifyContent: "space-between" },
 });
 
-/** Combines calendars into one link that other calendar apps can subscribe to. */
 export function FeedPanel({
   feed,
   initial,
@@ -77,14 +76,14 @@ export function FeedPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => onDraft(draft), [draft, onDraft]);
+  const update = (next: FeedConfig) => {
+    setDraft(next);
+    onDraft(next);
+  };
   const change = (changes: Partial<FeedConfig>) =>
-    setDraft((current) => ({ ...current, ...changes }));
+    update({ ...draft, ...changes });
   const appearance = (changes: Partial<FeedConfig["appearance"]>) =>
-    setDraft((current) => ({
-      ...current,
-      appearance: { ...current.appearance, ...changes },
-    }));
+    update({ ...draft, appearance: { ...draft.appearance, ...changes } });
 
   if (editing !== null)
     return (

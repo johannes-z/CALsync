@@ -1,4 +1,4 @@
-/** Rules and feeds as the interface edits them. The server's schema has the final say. */
+// The server's schema has the final say; these checks only guide the user.
 import { RE2JS } from "re2js";
 import type {
   Condition,
@@ -12,7 +12,7 @@ export type { Condition, FeedConfig, Filter, RuleConfig };
 export type Field = Condition["field"];
 type Kind = "text" | "choice" | "time" | "number" | "flag";
 
-/** Every field a condition can test, in the order the menu shows them. */
+/** In the order the menu shows them. */
 export const CONDITION_FIELDS: Record<
   Field,
   { kind: Kind; group: keyof Texts["filters"]["groups"]; options?: string[] }
@@ -102,7 +102,6 @@ const conditionComplete = (condition: Condition) => {
   return condition.value.trim() !== "";
 };
 
-/** Whether something must still be filled in before the server would accept it. */
 export function incomplete(config: RuleConfig | FeedConfig): boolean {
   return (
     // A rule needs no name. A feed does, as calendar apps show it.
@@ -181,7 +180,6 @@ export function describeFilter(filter: Filter, t: Texts): string {
     .join(` ${filter.match === "all" ? t.common.and : t.common.or} `);
 }
 
-/** How many events each filter decided. */
 export function filterCounts(
   decisions: { filter: number | null }[],
   filters: number,
@@ -215,7 +213,7 @@ export const fillTemplate = (
     name === "event_name" ? title : calendar,
   );
 
-/** A version of a draft the server can preview, or null while it lacks calendars or has unfinished filters. */
+/** Null while the draft lacks calendars or has unfinished filters. */
 export function previewable<T extends RuleConfig | FeedConfig>(
   draft: T,
   writable: string[],

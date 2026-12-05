@@ -53,7 +53,6 @@ export const google = {
     >,
 };
 
-/** Serves an ICS feed with these events. */
 export function setFeed(events: (Seed & { uid: string })[]) {
   const stamp = (value: string) =>
     value.length === 10
@@ -101,7 +100,6 @@ export const test = base.extend<{ fresh: void }>({
 });
 export { expect };
 
-/** Signs in through the test login provider. */
 export async function signIn(page: Page, email = "me@example.com") {
   await call("POST", "/person", { sub: email, email, name: email });
   await page.goto("/");
@@ -111,7 +109,7 @@ export async function signIn(page: Page, email = "me@example.com") {
   ).toBeVisible();
 }
 
-/** Connects the stand-in Google account, which has the calendars Private, Family and Work copy. */
+/** Its calendars are Private, Family and Work copy. */
 export async function connectGoogle(page: Page, email = "me@example.com") {
   await call("POST", "/person", { sub: `google-${email}`, email, name: email });
   await page.goto("/accounts");
@@ -127,7 +125,7 @@ export async function addFeed(page: Page, name = "Outlook feed") {
   await expect(page.getByRole("region", { name })).toBeVisible();
 }
 
-/** Work events, from an Outlook feed. Two weeks, so that rules have something to preview. */
+/** Two weeks, so that rules have something to preview. */
 export const WORK: (Seed & { uid: string })[] = [
   {
     uid: "w1",

@@ -1,12 +1,9 @@
-/** Every problem a user can see, in every language. Shared by server and interface. */
 const en = {
-  // Requests
   signIn: "Sign in first.",
   notFound: "Not found.",
   badRequest: "The request is not valid.",
   wrongOrigin: "The request came from another website.",
   unexpected: "An unexpected error occurred.",
-  // Google
   googleLogin:
     "The Google login has expired or was revoked. Reconnect the account.",
   googleSignIn: "Google sign-in could not be reached.",
@@ -15,7 +12,6 @@ const en = {
   googleRefused: "Google refused access to the calendar.",
   googleCalendarGone: "The Google calendar no longer exists.",
   googleStatus: "Google answered with status {status}.",
-  // Subscribed ICS feeds
   feedAddress: "The feed address is not a valid web address.",
   feedPrivate: "The feed address points to a private network.",
   feedOwn:
@@ -31,7 +27,6 @@ const en = {
   feedIncomplete: "The feed is not a complete iCalendar file.",
   feedRepeats: "The feed has an event that repeats too often.",
   feedTimeZone: "The feed uses an undefined time zone: {zone}",
-  // Accounts, rules and shared feeds
   accountInUse: '"{name}" still uses this account.',
   copiesLeft:
     "This account still has {count} copied events that are being deleted.",
@@ -45,7 +40,6 @@ const en = {
   timeZone: "Unknown time zone: {zone}",
   badRegex: "Filter {filter} has an invalid regular expression: {pattern}",
   sharedFeed: "A calendar of this feed cannot be read.",
-  // Syncs
   interrupted: "Interrupted by a restart.",
   tooManyCopies: "This rule would create {count} copies. The limit is {limit}.",
   massDeletion:
@@ -119,7 +113,7 @@ export function describe(
   return text.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ""));
 }
 
-/** Body of an error response. The message is for people who call the API directly. */
+/** The message is for people who call the API directly. */
 export const problemBody = (
   code: ProblemCode,
   params: Problem["params"] = {},

@@ -5,7 +5,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { ProblemError } from "../../../lib/api.ts";
 import { CalendarToolbar } from "./calendar-toolbar.tsx";
 import {
@@ -66,17 +66,14 @@ function useHidden() {
       return [];
     }
   });
-  const toggle = useCallback(
-    (id: string) =>
-      setHidden((ids) => {
-        const next = ids.includes(id)
-          ? ids.filter((x) => x !== id)
-          : [...ids, id];
-        localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
-        return next;
-      }),
-    [],
-  );
+  const toggle = (id: string) =>
+    setHidden((ids) => {
+      const next = ids.includes(id)
+        ? ids.filter((x) => x !== id)
+        : [...ids, id];
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
+      return next;
+    });
   return [hidden, toggle] as const;
 }
 
@@ -106,10 +103,7 @@ export function CalendarPage({ children }: { children: ReactNode }) {
     placeholderData: keepPreviousData,
     refetchInterval: 5 * 60_000,
   });
-  const calendars = useMemo(
-    () => calendarOptions(accounts.data ?? []),
-    [accounts.data],
-  );
+  const calendars = calendarOptions(accounts.data ?? []);
   const colorOf = (id: string) =>
     calendars.find((calendar) => calendar.id === id)?.color ??
     GOOGLE_COLORS[0]!;
@@ -149,13 +143,8 @@ export function CalendarPage({ children }: { children: ReactNode }) {
       "")
     : (chosen?.calendarId ?? "");
 
-  const state = useMemo(
-    () => ({ calendars, hidden, toggle, setPreview }),
-    [calendars, hidden, toggle],
-  );
-
   return (
-    <CalendarContext.Provider value={state}>
+    <CalendarContext.Provider value={{ calendars, hidden, toggle, setPreview }}>
       <div className={styles.page}>
         <aside className={styles.aside} aria-label={t.common.app}>
           {children}

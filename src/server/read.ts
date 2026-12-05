@@ -84,10 +84,7 @@ export const currentSecond = () =>
 export const daysFrom = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY);
 
-/**
- * Events of calendars from the cache, with the problems of their last reads.
- * A calendar that was never read completely gives no events, only its problem.
- */
+/** A calendar that was never read completely gives no events, only its problem. */
 async function cachedSources(
   services: Services,
   ids: string[],
@@ -118,7 +115,6 @@ async function cachedSources(
   return { entries: lists.flat(), problems, incomplete };
 }
 
-/** The events a feed or rule would pass on, and those its filters leave out. */
 export async function readEvents(
   services: Services,
   config: FeedConfig,
@@ -164,10 +160,7 @@ export async function preview(
   }));
 }
 
-/**
- * All events for the calendar view, with what each rule does with them.
- * Unlike a sync, it shows what it can if a calendar cannot be read.
- */
+/** Unlike a sync, shows what it can if a calendar cannot be read. */
 export async function viewEvents(
   services: Services,
   calendarIds: string[],

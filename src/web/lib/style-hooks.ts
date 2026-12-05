@@ -1,8 +1,4 @@
-/**
- * Gives Fluent's controls the look of the UI plan's "Button states" and "Input states" boards.
- * Runs after Fluent's own styles. Selectors repeat Fluent's, so that these replace them.
- * Colors are the variables in plan.css.
- */
+// Selectors repeat Fluent's, so that these styles, which run after Fluent's, replace them.
 import {
   type ButtonState,
   type CheckboxState,

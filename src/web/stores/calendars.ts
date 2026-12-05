@@ -1,4 +1,3 @@
-/** The calendar beside the side panel: its calendars, and what panels preview in it. */
 import { createContext, useContext, useEffect } from "react";
 import type { Account, PreviewEvent } from "../lib/api.ts";
 import { GOOGLE_COLORS } from "../utils/colors.ts";
@@ -25,7 +24,6 @@ export const CalendarContext = createContext<CalendarState>({
 
 export const useCalendars = () => useContext(CalendarContext);
 
-/** Shows a panel's preview in the calendar while the panel is open. */
 export function usePreview(preview: Preview | null) {
   const { setPreview } = useCalendars();
   useEffect(() => setPreview(preview), [preview, setPreview]);

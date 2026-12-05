@@ -19,7 +19,6 @@ const useStyles = makeStyles({
   field: { display: "flex", flexDirection: "column", gap: "6px" },
 });
 
-/** Edits one filter: exclude or include, any or all of its conditions. */
 export function FilterPanel({
   filter,
   index,

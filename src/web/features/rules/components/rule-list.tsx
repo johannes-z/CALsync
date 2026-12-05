@@ -6,7 +6,6 @@ import { direction, ruleName, ruleStatus } from "../../../utils/format.ts";
 import { RowLink, RowText } from "../../../components/ui.tsx";
 import { useUiStyles } from "../../../components/ui-styles.ts";
 
-/** Rules with their direction and status. */
 export function RuleList({
   rules,
   calendars,

@@ -91,7 +91,6 @@ export const useUiStyles = makeStyles({
     gap: "8px",
     alignItems: "center",
   },
-  // The plan's choice group: one block, the chosen part lighter and green.
   segmented: {
     display: "inline-flex",
     alignSelf: "flex-start",

@@ -1,4 +1,4 @@
-/** What the app's providers share, and the hooks that read it. See Providers.tsx. */
+import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { describe, type Language } from "../../problems.ts";
 import { type Api, ProblemError } from "../lib/api.ts";
@@ -15,20 +15,23 @@ export interface SettingsState {
   settings: Settings;
   /** Applies at once, and saves to the account. Rejects if saving failed. */
   change: (changes: Partial<Settings>) => Promise<void>;
-  /** Takes the account's settings, once known. */
-  load: (settings: Settings) => void;
 }
 
 export const SettingsContext = createContext<SettingsState>({
   settings: DEFAULT_SETTINGS,
   change: async () => {},
-  load: () => {},
 });
 
 export function useApi(): Api {
   const api = useContext(ApiContext);
   if (!api) throw new Error("useApi needs Providers");
   return api;
+}
+
+/** The signed-in user, or null when signed out. */
+export function useMe() {
+  const api = useApi();
+  return useQuery({ queryKey: ["me"], queryFn: () => api.me() });
 }
 
 export const useLanguage = () => useContext(LanguageContext);
@@ -39,7 +42,6 @@ export const useDark = () => useContext(DarkContext);
 
 export const useSettings = () => useContext(SettingsContext);
 
-/** Turns an error into a sentence for the user. */
 export function useDescribe() {
   const language = useLanguage();
   return (error: unknown) =>

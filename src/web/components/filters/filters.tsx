@@ -25,7 +25,6 @@ const useStyles = makeStyles({
   label: { flex: 1, whiteSpace: "nowrap" },
 });
 
-/** The filters of a rule or feed, and what happens to everything else. */
 export function FiltersSection({
   value,
   preview,
@@ -80,7 +79,7 @@ export function FiltersSection({
   );
 }
 
-/** Edits one filter in place of the whole panel. A filter left without conditions goes away. */
+/** A filter left without conditions goes away. */
 export function EditFilter({
   value,
   index,

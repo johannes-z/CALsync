@@ -1,4 +1,3 @@
-/** Small building blocks the panels share, following the UI plan. */
 import {
   Button,
   Dialog,
@@ -65,7 +64,6 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className={useUiStyles().h2}>{children}</h2>;
 }
 
-/** A row that opens another panel. */
 const RowAnchor = forwardRef<
   HTMLAnchorElement,
   React.AnchorHTMLAttributes<HTMLAnchorElement>
@@ -96,7 +94,6 @@ export function RowText({
   );
 }
 
-/** One choice of a few, such as Include or Exclude. */
 export function Segmented<T extends string>({
   label,
   options,
@@ -139,7 +136,6 @@ export function ErrorBar({ children }: { children: ReactNode }) {
   );
 }
 
-/** Asks before something that cannot be undone. */
 export function Confirm({
   open,
   title,

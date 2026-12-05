@@ -1,11 +1,10 @@
-/** Every text of the interface. Problem texts come from problems.ts. */
+// Problem texts are in problems.ts, shared with the server.
 import type { Language } from "../../problems.ts";
 
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
 
 const en = {
-  /** Words used in many places. */
   common: {
     app: "Calendar Sync",
     calendars: "Calendars",
@@ -26,7 +25,6 @@ const en = {
     yes: "Yes",
     no: "No",
   },
-  /** The side panel's start. */
   home: {
     upToDate: "Up to date",
     needsAttention: "Needs attention",
@@ -39,7 +37,6 @@ const en = {
     signOut: "Sign out",
     showCalendar: (name: string) => `Show ${name}`,
   },
-  /** The week and month views. */
   calendar: {
     week: "Week",
     month: "Month",
@@ -65,7 +62,6 @@ const en = {
     noRuleUses: "No rule copies events from this calendar.",
     calendarOf: (calendar: string) => `Calendar: ${calendar}`,
   },
-  /** Calendars and accounts. */
   accounts: {
     title: "Calendars and accounts",
     connected: "Connected",
@@ -84,7 +80,6 @@ const en = {
     addFeed: "Add feed",
     none: "No accounts yet. Connect a Google account or add a feed to start.",
   },
-  /** Rules and their panel. */
   rules: {
     name: "Rule name",
     nameHint: "Optional. Without one, the rule is called by its calendars.",
@@ -158,7 +153,6 @@ const en = {
       deletingRule: "Deleting",
     },
   },
-  /** Filters and their conditions. */
   filters: {
     title: (n: number) => `Filter ${n}`,
     backToRule: "Back to the rule",
@@ -228,7 +222,6 @@ const en = {
       private: "Private",
     } as Record<string, string>,
   },
-  /** iCal feeds published by the app. */
   feeds: {
     name: "Feed name",
     link: "Link",
@@ -249,7 +242,6 @@ const en = {
     deleteExplain:
       "Calendar apps that subscribed to its link stop receiving events.",
   },
-  /** Sync history. */
   history: {
     pausedForOk: (rule: string) => `${rule} is paused for your OK.`,
     wouldDelete: (count: number, total: number) =>
@@ -267,7 +259,6 @@ const en = {
     hoursAgo: (n: number) => plural(n, "hour ago", "hours ago"),
     daysAgo: (n: number) => plural(n, "day ago", "days ago"),
   },
-  /** The sign-in page. */
   signIn: {
     with: (provider: string) => `Sign in with ${provider}`,
     noProviders:
@@ -285,7 +276,6 @@ const en = {
         "Google did not grant access to the calendars. Allow all requested permissions.",
     } as Record<string, string>,
   },
-  /** Settings. */
   settings: {
     title: "Settings",
     weekStart: "First day of the week",
@@ -304,7 +294,6 @@ export type Texts = typeof en;
 const pluralDe = plural;
 
 const de: Texts = {
-  /** Words used in many places. */
   common: {
     app: "Calendar Sync",
     calendars: "Kalender",
@@ -325,7 +314,6 @@ const de: Texts = {
     yes: "Ja",
     no: "Nein",
   },
-  /** The side panel's start. */
   home: {
     upToDate: "Aktuell",
     needsAttention: "Braucht Aufmerksamkeit",
@@ -338,7 +326,6 @@ const de: Texts = {
     signOut: "Abmelden",
     showCalendar: (name) => `${name} anzeigen`,
   },
-  /** The week and month views. */
   calendar: {
     week: "Woche",
     month: "Monat",
@@ -362,7 +349,6 @@ const de: Texts = {
     noRuleUses: "Keine Regel kopiert Termine aus diesem Kalender.",
     calendarOf: (calendar) => `Kalender: ${calendar}`,
   },
-  /** Calendars and accounts. */
   accounts: {
     title: "Kalender und Konten",
     connected: "Verbunden",
@@ -381,7 +367,6 @@ const de: Texts = {
     addFeed: "Feed hinzufügen",
     none: "Noch keine Konten. Verbinde ein Google-Konto oder füge einen Feed hinzu.",
   },
-  /** Rules and their panel. */
   rules: {
     name: "Name der Regel",
     nameHint:
@@ -456,7 +441,6 @@ const de: Texts = {
       deletingRule: "Wird gelöscht",
     },
   },
-  /** Filters and their conditions. */
   filters: {
     title: (n) => `Filter ${n}`,
     backToRule: "Zurück zur Regel",
@@ -531,7 +515,6 @@ const de: Texts = {
       private: "Privat",
     },
   },
-  /** iCal feeds published by the app. */
   feeds: {
     name: "Name des Feeds",
     link: "Link",
@@ -552,7 +535,6 @@ const de: Texts = {
     deleteExplain:
       "Kalender-Apps, die seinen Link abonniert haben, erhalten keine Termine mehr.",
   },
-  /** Sync history. */
   history: {
     pausedForOk: (rule) => `${rule} wartet auf dein OK.`,
     wouldDelete: (count, total) =>
@@ -570,7 +552,6 @@ const de: Texts = {
     hoursAgo: (n) => `vor ${pluralDe(n, "Stunde", "Stunden")}`,
     daysAgo: (n) => `vor ${pluralDe(n, "Tag", "Tagen")}`,
   },
-  /** The sign-in page. */
   signIn: {
     with: (provider) => `Mit ${provider} anmelden`,
     noProviders:
@@ -590,7 +571,6 @@ const de: Texts = {
         "Google hat keinen Zugriff auf die Kalender gewährt. Erlaube alle angefragten Berechtigungen.",
     },
   },
-  /** Settings. */
   settings: {
     title: "Einstellungen",
     weekStart: "Erster Tag der Woche",
@@ -603,7 +583,6 @@ const de: Texts = {
 
 export const texts: Record<Language, Texts> = { en, de };
 
-/** The first of the browser's languages that the app knows. */
 export function browserLanguage(languages: readonly string[]): Language {
   for (const tag of languages) {
     const base = tag.toLowerCase().split("-")[0];

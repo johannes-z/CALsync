@@ -62,7 +62,6 @@ const useStyles = makeStyles({
   },
 });
 
-/** Filters as readable sentences, in the order they are checked. */
 export function FilterList({
   filters,
   counts,

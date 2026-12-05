@@ -15,7 +15,6 @@ const useStyles = makeStyles({
   field: { display: "flex", flexDirection: "column", gap: "6px" },
 });
 
-/** Preferences of the signed-in user, saved with the account. Each applies at once. */
 export function SettingsPanel() {
   const ui = useUiStyles();
   const styles = useStyles();

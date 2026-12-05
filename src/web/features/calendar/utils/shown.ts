@@ -2,7 +2,6 @@ import type { PreviewEvent, ViewEvent } from "../../../lib/api.ts";
 import type { Texts } from "../../../lib/i18n.ts";
 import type { Timed } from "../../../utils/dates.ts";
 
-/** An event as the week and month views draw it. */
 export interface ShownEvent extends Timed {
   id: string;
   title: string;
@@ -32,7 +31,6 @@ export function fromView(
   }));
 }
 
-/** A preview shows each event as it would be copied, and why the others are not. */
 export function fromPreview(
   events: PreviewEvent[],
   colorOf: (calendarName: string) => string,

@@ -21,7 +21,6 @@ const useStyles = makeStyles({
   list: { margin: 0, paddingLeft: "20px" },
 });
 
-/** An event's time and calendar, and what each rule does with it. */
 export function EventDetails({
   event,
   source,
@@ -31,7 +30,7 @@ export function EventDetails({
   onClose,
 }: {
   event: ShownEvent | null;
-  /** The event as read from its calendar. Missing for previews. */
+  /** Missing for previews. */
   source?: ViewEvent;
   calendar: string;
   rules: Rule[];

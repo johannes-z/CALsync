@@ -45,7 +45,6 @@ const useStyles = makeStyles({
   bad: { color: tokens.colorPaletteRedForeground1 },
 });
 
-/** One condition, with the inputs its field needs. */
 export function ConditionCard({
   condition,
   onChange,
@@ -101,7 +100,6 @@ export function ConditionCard({
       <div className={styles.inputs}>
         {operator}
         {"values" in condition && (
-          // The plan's choice group, where several can be chosen.
           <div
             role="group"
             aria-label={t.filters.value(label)}

@@ -42,7 +42,6 @@ const useStyles = makeStyles({
   to: { fontWeight: tokens.fontWeightSemibold },
 });
 
-/** An event name with placeholders, and how it turns out for one event. */
 export function NameTemplateField({
   value,
   onChange,

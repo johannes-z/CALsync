@@ -1,8 +1,4 @@
-/**
- * Checks the app against the UI plan's "Button states" and "Input states" boards.
- * Screenshots only show that nothing changed. These show that it looks as planned.
- * The values are the plan's, which is dark.
- */
+// Screenshots only show that nothing changed; these check the UI plan's values, which are for dark.
 import type { Locator, Page } from "@playwright/test";
 import { expect, google, seedWeek, test } from "./fixtures.ts";
 

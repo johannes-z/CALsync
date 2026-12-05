@@ -50,11 +50,7 @@ interface Target {
   hash: string;
 }
 
-/**
- * When a copy counts as past. Copies of past events are left alone, because events also
- * leave a feed when its published range moves on. All-day events end at a different
- * moment in every time zone, so the earliest one (UTC+14) is used.
- */
+// Past copies stay, as events also leave a feed when its range moves on. All-day events end first at UTC+14.
 const endsAt = (event: Pick<CalendarEvent, "end" | "allDay">) =>
   Date.parse(event.end) - (event.allDay ? 14 * 3_600_000 : 0);
 
@@ -76,10 +72,8 @@ export function isMassDeletion(deletes: number, total: number) {
   return deletes >= 5 && deletes > total / 2;
 }
 
-/** Which copies of a rule to delete, and whether the rule goes with them. */
 type Cleanup = "removed" | "copies" | "rule";
 
-/** Whether the copy's source or destination is no longer part of the rule. */
 const isRemoved = (config: RuleConfig) => (copy: CopyRow) =>
   !config.sources.includes(copy.sourceId) ||
   !config.destinations.includes(copy.calendarId);
@@ -103,7 +97,6 @@ export class Synchronizer {
     return this.exclusive(ruleId, () => this.run(ruleId, options));
   }
 
-  /** Starts every rule that is due. */
   async tick(now = Date.now()): Promise<void> {
     const due = this.services.db
       .query<{ id: string }, { now: number }>(
@@ -118,10 +111,7 @@ export class Synchronizer {
     );
   }
 
-  /**
-   * Pauses a rule and deletes every event it ever copied, and then optionally the rule.
-   * Works in the background, as this can take minutes.
-   */
+  /** Works in the background, as deleting every copy can take minutes. */
   startCleanup(ruleId: string, cleanup: "copies" | "rule"): void {
     this.services.db
       .query(
@@ -134,7 +124,7 @@ export class Synchronizer {
     this.sync(ruleId).catch(() => {}); // Failures are stored with the run.
   }
 
-  /** Deletes a rule but leaves its copies. For calendars that can no longer be reached. */
+  /** For calendars that can no longer be reached. */
   abandon(ruleId: string): Promise<void> {
     return this.exclusive(ruleId, async () => {
       this.services.db
@@ -143,12 +133,12 @@ export class Synchronizer {
     });
   }
 
-  /** Waits until nothing is running. */
   async idle(): Promise<void> {
     await Promise.allSettled(this.running.values());
   }
 
   /** Only one operation per rule at a time. Later ones wait. */
+  // shortcut: the lock lives in this process, so only one server may run, use a database lock before scaling out.
   private async exclusive<T>(
     ruleId: string,
     action: () => Promise<T>,
@@ -241,7 +231,7 @@ export class Synchronizer {
     return result;
   }
 
-  /** Deletes what was asked for. If this fails, the task stays on the rule and is tried again. */
+  /** If this fails, the task stays on the rule and is tried again. */
   private async cleanUp(
     ruleId: string,
     config: RuleConfig,
@@ -385,8 +375,7 @@ export class Synchronizer {
         save(existing.eventId, hash);
         return false;
       }
-      // The ID depends only on the rule and the source event. Repeating an interrupted
-      // attempt therefore finds the first event instead of creating a duplicate.
+      // The ID depends only on rule and source event, so a repeated attempt finds the first copy.
       for (let attempt = 0; attempt < 20; attempt++) {
         const eventId = sha256(
           `${ruleId} ${calendarId} ${sourceKey} ${attempt}`,

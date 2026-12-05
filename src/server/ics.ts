@@ -134,10 +134,7 @@ export async function fetchFeed(
   return fetchFeed(result.redirect, allowPrivate, redirects - 1);
 }
 
-/**
- * Parses in a worker that can be stopped. Impossible recurrence rules, such as every
- * 30 February, make ical.js loop forever, which would freeze the whole server.
- */
+// A stoppable worker, as impossible recurrences such as every 30 February make ical.js loop forever.
 export async function parseIsolated(
   text: string,
   from: Date,

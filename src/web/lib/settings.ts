@@ -1,4 +1,3 @@
-/** Preferences of the signed-in user, kept with the account. See the server's settings.ts. */
 import type { Settings } from "../../server/settings.ts";
 
 export type { Settings };

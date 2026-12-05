@@ -1,7 +1,3 @@
-/**
- * Screenshots of every screen in the UI plan, compared with approved images in e2e/screenshots.
- * After an intended change of the look, run `bun run test:visual --update-snapshots` and review the images.
- */
 import type { Page } from "@playwright/test";
 import {
   connectGoogle,

@@ -4,7 +4,7 @@ export type View = "week" | "month";
 /** The first day of a week, as JavaScript numbers days: 0 is Sunday. */
 export type WeekStart = 0 | 1 | 6;
 
-/** What the calendar needs to know about an event. All-day events use dates with an exclusive end. */
+/** All-day events use dates with an exclusive end. */
 export interface Timed {
   start: string;
   end: string;
@@ -40,7 +40,6 @@ export function dateKey(date: Date): string {
 /** Midnight at the start of an all-day event's date, in local time. */
 const fromKey = (key: string) => new Date(`${key}T00:00`);
 
-/** The days of a month view, as whole weeks. */
 export function monthWeeks(anchor: Date, weekStart: WeekStart = 1): Date[][] {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
   const weeks: Date[][] = [];
@@ -119,7 +118,6 @@ export interface Segment<T> {
   columns: number;
 }
 
-/** Where timed events appear on one day. Overlapping events share the width. */
 export function daySegments<T extends Timed>(
   events: T[],
   day: Date,
@@ -170,7 +168,6 @@ export function daySegments<T extends Timed>(
   return segments;
 }
 
-/** All-day events on this day. */
 export function allDayOn<T extends Timed>(events: T[], day: Date): T[] {
   const key = dateKey(day);
   return events.filter(
@@ -178,7 +175,6 @@ export function allDayOn<T extends Timed>(events: T[], day: Date): T[] {
   );
 }
 
-/** Timed and all-day events on this day, in order, for the month view. */
 export function eventsOn<T extends Timed>(events: T[], day: Date): T[] {
   return [
     ...allDayOn(events, day),

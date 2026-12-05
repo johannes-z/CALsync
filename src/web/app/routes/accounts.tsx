@@ -1,4 +1,3 @@
-/** Each route gives its panel the data it needs. The panels themselves only get values and callbacks. */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AccountsPanel } from "../../features/accounts/components/accounts-panel.tsx";
 import { useApi } from "../../hooks/context.ts";

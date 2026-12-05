@@ -63,7 +63,7 @@ function browser() {
     }
     return response;
   }
-  /** Follows a login to the provider and back. Returns where the user ends up. */
+  /** Returns where the user ends up. */
   async function visit(path: string) {
     const away = (await send("GET", path)).headers.get("location") ?? "";
     const back =

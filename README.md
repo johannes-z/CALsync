@@ -70,5 +70,6 @@ The browser tests need Playwright's Chromium once: `bunx playwright install chro
   - `app`: providers, router, and one file per route that composes features.
   - `features`: accounts, auth, calendar, feeds, history, rules, settings.
   - `components`, `hooks`, `lib`, `stores`, `utils`: shared code.
+  - `testing`: helpers for the tests, which sit in `__tests__` beside the code they test.
 
 Imports flow one way, from shared code to features to the app, and features do not import each other. `test/web/structure.test.ts` checks this.

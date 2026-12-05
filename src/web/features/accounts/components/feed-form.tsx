@@ -5,7 +5,6 @@ import { useDescribe, useText } from "../../../hooks/context.ts";
 import { ErrorBar } from "../../../components/ui.tsx";
 import { useUiStyles } from "../../../components/ui-styles.ts";
 
-/** Adds an ICS feed as a read-only calendar. */
 export function FeedForm({
   onAdd,
 }: {

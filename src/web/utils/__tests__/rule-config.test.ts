@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Value } from "@sinclair/typebox/value";
-import { FeedConfig, RuleConfig } from "../../src/server/rule.ts";
-import { compileFilters } from "../../src/server/filter.ts";
-import { event } from "../helpers.ts";
-import { texts } from "../../src/web/lib/i18n.ts";
+import { FeedConfig, RuleConfig } from "../../../server/rule.ts";
+import { compileFilters } from "../../../server/filter.ts";
+import { event } from "../../../../test/helpers.ts";
+import { texts } from "../../lib/i18n.ts";
 import {
   CONDITION_FIELDS,
   defaultCondition,
@@ -15,7 +15,7 @@ import {
   moveFilter,
   newFeed,
   newRule,
-} from "../../src/web/utils/rule-config.ts";
+} from "../rule-config.ts";
 
 const t = texts.en;
 
