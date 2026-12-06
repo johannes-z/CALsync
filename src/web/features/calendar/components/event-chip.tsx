@@ -11,7 +11,7 @@ const useStyles = makeStyles({
     width: "100%",
     boxSizing: "border-box",
     border: "1px solid transparent",
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusMedium,
     padding: "2px 7px",
     font: "inherit",
     fontSize: "13px",
@@ -26,7 +26,7 @@ const useStyles = makeStyles({
   },
   block: {
     position: "absolute",
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusMedium,
     padding: "3px 8px",
   },
   past: { textDecorationLine: "line-through" },

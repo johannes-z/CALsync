@@ -44,7 +44,7 @@ export const useUiStyles = makeStyles({
   },
   card: {
     border: `1px solid ${tokens.colorNeutralStroke2}`,
-    borderRadius: tokens.borderRadius2XLarge,
+    borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground1,
     padding: 0,
     margin: 0,
@@ -95,7 +95,7 @@ export const useUiStyles = makeStyles({
     display: "inline-flex",
     alignSelf: "flex-start",
     flexWrap: "wrap",
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusMedium,
     overflow: "hidden",
     backgroundColor: "var(--cs-choice)",
   },

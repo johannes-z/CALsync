@@ -62,8 +62,7 @@ test("primary buttons", async ({ page }) => {
   await looks(button, {
     backgroundColor: hex("#b09dff"),
     color: hex("#2a1a66"),
-    // The plan's 10px, as the nearest Fluent token.
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
     minHeight: "44px",
     fontWeight: "600",
   });
@@ -82,8 +81,7 @@ test("secondary and icon buttons", async ({ page }) => {
     ...border("#4a4d52"),
     backgroundColor: TRANSPARENT,
     color: hex("#f2f3f4"),
-    // The plan's 10px, as the nearest Fluent token.
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
     minHeight: "44px",
   });
   await hovered(page, today, {
@@ -97,8 +95,7 @@ test("secondary and icon buttons", async ({ page }) => {
     height: "44px",
     color: hex("#a9adb2"),
     backgroundColor: TRANSPARENT,
-    // The plan's 10px, as the nearest Fluent token.
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
   });
   await hovered(page, previous, {
     backgroundColor: hex("#232629"),
@@ -129,7 +126,7 @@ test("choice groups", async ({ page }) => {
   const group = page.getByRole("radiogroup", { name: "Everything else" });
   await looks(group, {
     backgroundColor: hex("#222427"),
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
     borderTopWidth: "0px",
     paddingTop: "0px",
   });
@@ -210,7 +207,7 @@ test("text inputs and dropdowns", async ({ page }) => {
   const input = {
     ...border("#4a4d52"),
     backgroundColor: hex("#101112"),
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
     minHeight: "40px",
   };
   await looks(field, input);
@@ -238,10 +235,10 @@ test("dropdown options", async ({ page }) => {
   await looks(list, {
     backgroundColor: hex("#1d1f22"),
     ...border("#2b2d30"),
-    borderTopLeftRadius: "8px",
+    borderTopLeftRadius: "4px",
   });
   const option = list.getByRole("menuitemcheckbox").first();
-  await looks(option, { minHeight: "36px", borderTopLeftRadius: "6px" });
+  await looks(option, { minHeight: "36px", borderTopLeftRadius: "4px" });
   await hovered(page, option, { backgroundColor: hex("#2d3034") });
 });
 

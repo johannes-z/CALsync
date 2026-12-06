@@ -29,7 +29,7 @@ import { useUiStyles } from "../../../components/ui-styles.ts";
 const useStyles = makeStyles({
   link: {
     padding: "10px 12px",
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground3,
     fontFamily: "ui-monospace, Consolas, monospace",
     fontSize: "13px",

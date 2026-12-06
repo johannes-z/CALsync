@@ -30,7 +30,7 @@ const useButton = makeStyles({
     minHeight: "44px",
     minWidth: "auto",
     padding: "8px 14px",
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusMedium,
     gap: "8px",
     fontSize: "14px",
     lineHeight: "20px",
@@ -178,7 +178,7 @@ function useButtonPlan(state: unknown) {
 
 const field = {
   minHeight: "40px",
-  borderRadius: tokens.borderRadiusXLarge,
+  borderRadius: tokens.borderRadiusMedium,
   backgroundColor: v("input"),
   color: v("fg"),
   ...borders(v("border")),
@@ -260,7 +260,7 @@ function useSelectPlan(state: unknown) {
 const useLists = makeStyles({
   list: {
     padding: "4px",
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusMedium,
     backgroundColor: v("menu"),
     border: `1px solid ${v("menu-border")}`,
     boxShadow: "0 8px 16px rgba(0, 0, 0, 0.35)",
@@ -268,7 +268,7 @@ const useLists = makeStyles({
   item: {
     minHeight: "36px",
     padding: "0 8px",
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusMedium,
     color: v("fg"),
     backgroundColor: "transparent",
     ":hover": { backgroundColor: v("option-hover"), color: v("fg") },

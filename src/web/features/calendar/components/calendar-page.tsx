@@ -45,7 +45,7 @@ const useStyles = makeStyles({
     minWidth: 0,
     maxWidth: "100%",
     border: `1px solid ${tokens.colorNeutralStroke2}`,
-    borderRadius: tokens.borderRadius3XLarge,
+    borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground1,
     overflow: "hidden",
   },

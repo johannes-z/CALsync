@@ -16,7 +16,7 @@ const useStyles = makeStyles({
     flexDirection: "column",
     gap: "8px",
     padding: "12px 14px",
-    borderRadius: tokens.borderRadius2XLarge,
+    borderRadius: tokens.borderRadiusMedium,
     border: `1px solid ${tokens.colorPaletteRedBorder2}`,
     backgroundColor: tokens.colorPaletteRedBackground1,
   },
