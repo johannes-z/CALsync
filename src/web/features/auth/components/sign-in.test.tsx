@@ -1,7 +1,7 @@
 /** @jest-environment happy-dom */
 import { describe, expect, test } from "bun:test";
 import { screen } from "@testing-library/react";
-import { SignIn } from "../components/sign-in.tsx";
+import { SignIn } from "./sign-in.tsx";
 import { show } from "../../../testing/render.tsx";
 
 describe("SignIn", () => {

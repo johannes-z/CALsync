@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { ProblemError } from "../../../lib/api.ts";
-import { SettingsPanel } from "../components/settings-panel.tsx";
+import { SettingsPanel } from "./settings-panel.tsx";
 import type { Settings } from "../../../lib/settings.ts";
 import { show, spy, stubApi } from "../../../testing/render.tsx";
 

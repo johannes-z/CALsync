@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { type Run } from "../../../lib/api.ts";
-import { HistoryPanel } from "../components/history-panel.tsx";
+import { HistoryPanel } from "./history-panel.tsx";
 import { show, spy } from "../../../testing/render.tsx";
 
 describe("HistoryPanel", () => {

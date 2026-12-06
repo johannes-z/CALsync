@@ -1,7 +1,7 @@
 /** @jest-environment happy-dom */
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { FeedPanel } from "../components/feed-panel.tsx";
+import { FeedPanel } from "./feed-panel.tsx";
 import { newFeed } from "../../../utils/rule-config.ts";
 import { show, spy } from "../../../testing/render.tsx";
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { contrast, eventColors, GOOGLE_COLORS } from "../colors.ts";
+import { contrast, eventColors, GOOGLE_COLORS } from "./colors.ts";
 
 /** Google's calendar colors, also the light and pale ones people often pick. */
 const COLORS = [

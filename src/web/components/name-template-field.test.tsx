@@ -1,8 +1,8 @@
 /** @jest-environment happy-dom */
 import { describe, expect, test } from "bun:test";
 import { fireEvent, screen } from "@testing-library/react";
-import { NameTemplateField } from "../name-template-field.tsx";
-import { show, spy } from "../../testing/render.tsx";
+import { NameTemplateField } from "./name-template-field.tsx";
+import { show, spy } from "../testing/render.tsx";
 
 describe("NameTemplateField", () => {
   test("inserts a placeholder at the cursor", async () => {

@@ -7,11 +7,11 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { type Api } from "../../lib/api.ts";
-import { App } from "../app.tsx";
-import { newFeed } from "../../utils/rule-config.ts";
-import { rule } from "../../../../test/helpers.ts";
-import { consoleProblems, stubApi } from "../../testing/render.tsx";
+import { type Api } from "../lib/api.ts";
+import { App } from "./app.tsx";
+import { newFeed } from "../utils/rule-config.ts";
+import { rule } from "../../../test/helpers.ts";
+import { consoleProblems, stubApi } from "../testing/render.tsx";
 
 describe("CalendarPage", () => {
   const api = stubApi({

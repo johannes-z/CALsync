@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { calendarOptions } from "../calendars.ts";
-import { GOOGLE_COLORS } from "../../utils/colors.ts";
+import { calendarOptions } from "./calendars.ts";
+import { GOOGLE_COLORS } from "../utils/colors.ts";
 
 describe("calendar colors", () => {
   test("a calendar's own color is used, and one without gets one of Google's", () => {
