@@ -10,7 +10,10 @@ import {
 import { CopyRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import type { Feed, PreviewEvent } from "../../../lib/api.ts";
-import type { CalendarOption } from "../../../components/calendar-list.tsx";
+import {
+  byAccount,
+  type CalendarOption,
+} from "../../../components/calendar-list.tsx";
 import { useDescribe, useText } from "../../../hooks/context.ts";
 import {
   EditFilter,
@@ -28,17 +31,20 @@ import { useUiStyles } from "../../../components/ui-styles.ts";
 
 const useStyles = makeStyles({
   link: {
-    padding: "10px 12px",
+    padding: `${tokens.spacingVerticalMNudge} ${tokens.spacingHorizontalM}`,
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground3,
-    fontFamily: "ui-monospace, Consolas, monospace",
+    fontFamily: tokens.fontFamilyMonospace,
     fontSize: "13px",
     overflowWrap: "anywhere",
   },
+  group: { display: "flex", flexDirection: "column" },
   account: {
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
+    fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
-    marginLeft: "6px",
-    fontSize: "12px",
+    overflowWrap: "anywhere",
   },
   switch: { justifyContent: "space-between" },
 });
@@ -142,29 +148,32 @@ export function FeedPanel({
       )}
 
       <SectionTitle>{t.common.calendars}</SectionTitle>
-      <div className={ui.panel} style={{ gap: 0 }}>
-        {calendars.map((calendar) => (
-          <Checkbox
-            key={calendar.id}
-            checked={draft.sources.includes(calendar.id)}
-            onChange={(_, data) =>
-              change({
-                sources: data.checked
-                  ? [...draft.sources, calendar.id]
-                  : draft.sources.filter((id) => id !== calendar.id),
-              })
-            }
-            label={
-              <>
-                {calendar.name}
-                {calendar.account !== calendar.name && (
-                  <span className={styles.account}>{calendar.account}</span>
-                )}
-              </>
-            }
-          />
-        ))}
-      </div>
+      {byAccount(calendars).map((group) => (
+        <div
+          key={group.account}
+          role="group"
+          aria-label={group.account}
+          className={styles.group}
+        >
+          <span aria-hidden className={styles.account}>
+            {group.account}
+          </span>
+          {group.calendars.map((calendar) => (
+            <Checkbox
+              key={calendar.id}
+              label={calendar.name}
+              checked={draft.sources.includes(calendar.id)}
+              onChange={(_, data) =>
+                change({
+                  sources: data.checked
+                    ? [...draft.sources, calendar.id]
+                    : draft.sources.filter((id) => id !== calendar.id),
+                })
+              }
+            />
+          ))}
+        </div>
+      ))}
 
       <FiltersSection
         value={draft}
@@ -177,9 +186,7 @@ export function FeedPanel({
       <NameTemplateField
         value={draft.appearance.title}
         onChange={(title) => appearance({ title })}
-        example={
-          example && { title: example.title, calendar: example.calendar }
-        }
+        example={example}
       />
 
       <SectionTitle>{t.rules.details}</SectionTitle>

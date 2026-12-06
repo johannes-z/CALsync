@@ -12,11 +12,15 @@ const useStyles = makeStyles({
   footer: {
     display: "flex",
     alignItems: "center",
-    gap: "8px",
-    paddingTop: "8px",
-    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    gap: tokens.spacingHorizontalS,
+    paddingTop: tokens.spacingVerticalS,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
-  field: { display: "flex", flexDirection: "column", gap: "6px" },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.spacingVerticalSNudge,
+  },
 });
 
 export function FilterPanel({

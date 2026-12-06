@@ -25,6 +25,7 @@ export type ViewEvents = Data<Client["events"]["get"]>;
 export type ViewEvent = ViewEvents["events"][number];
 export type PreviewEvent = Data<Client["rules"]["preview"]["post"]>[number];
 export type SyncResult = Data<ReturnType<Client["rules"]>["sync"]["post"]>;
+export type ExportFile = Data<Client["export"]["get"]>;
 export interface User {
   id: string;
   email: string;
@@ -61,6 +62,10 @@ export interface Api {
   newFeedLink(id: string): Promise<void>;
   deleteFeed(id: string): Promise<void>;
   runs(): Promise<Run[]>;
+  /** Contains logins. */
+  exportData(): Promise<ExportFile>;
+  /** Replaces everything the user has. */
+  importData(file: unknown): Promise<void>;
 }
 
 const isProblem = (value: unknown): value is Problem =>
@@ -129,5 +134,7 @@ export function createApi(origin = location.origin): Api {
     newFeedLink: (id) => done(api.feeds({ id })["new-link"].post()),
     deleteFeed: (id) => done(api.feeds({ id }).delete()),
     runs: () => unwrap(api.runs.get()),
+    exportData: () => unwrap(api.export.get()),
+    importData: (file) => done(api.import.post(file)),
   };
 }

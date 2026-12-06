@@ -44,14 +44,21 @@ const useStyles = makeStyles({
   pair: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-    gap: "12px",
+    gap: tokens.spacingHorizontalM,
     alignItems: "start",
   },
   dropdown: { minWidth: 0, width: "100%" },
   option: { display: "flex", flexDirection: "column" },
-  account: { fontSize: "12px", color: tokens.colorNeutralForeground3 },
+  account: {
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground3,
+  },
   switch: { justifyContent: "space-between" },
-  details: { display: "flex", flexDirection: "column", gap: "4px" },
+  details: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.spacingVerticalXS,
+  },
   swatches: { flexWrap: "wrap" },
 });
 
@@ -264,9 +271,7 @@ export function RulePanel({
       <NameTemplateField
         value={draft.appearance.title}
         onChange={(title) => appearance({ title })}
-        example={
-          example && { title: example.title, calendar: example.calendar }
-        }
+        example={example}
       />
 
       <SectionTitle>{t.rules.details}</SectionTitle>

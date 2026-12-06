@@ -7,6 +7,7 @@ import type {
   RuleConfig,
 } from "../../server/rule.ts";
 import { hasText, type Texts } from "../lib/i18n.ts";
+import type { PreviewEvent } from "../lib/api.ts";
 
 export type { Condition, FeedConfig, Filter, RuleConfig };
 export type Field = Condition["field"];
@@ -204,14 +205,20 @@ export function duplicateFilter(filters: Filter[], index: number): Filter[] {
 }
 
 /** Fills in the placeholders of an event name, as the server does. */
-export const fillTemplate = (
+export function fillTemplate(
   template: string,
-  title: string,
-  calendar: string,
-) =>
-  template.replace(/\{(event_name|calendar_name)\}/g, (_, name) =>
-    name === "event_name" ? title : calendar,
+  event: Pick<PreviewEvent, "title" | "calendar" | "email">,
+) {
+  const values: Record<string, string> = {
+    event_name: event.title,
+    calendar_name: event.calendar,
+    email: event.email,
+  };
+  return template.replace(
+    /\{(event_name|calendar_name|email)\}/g,
+    (_, name) => values[name] ?? "",
   );
+}
 
 /** Null while the draft lacks calendars or has unfinished filters. */
 export function previewable<T extends RuleConfig | FeedConfig>(

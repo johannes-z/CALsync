@@ -20,6 +20,7 @@ import { EventDetails } from "./event-details.tsx";
 import { MonthView } from "./month-view.tsx";
 import { fromPreview, fromView } from "../utils/shown.ts";
 import { WeekView } from "./week-view.tsx";
+import { WIDE } from "../../../components/ui-styles.ts";
 import {
   useApi,
   useDescribe,
@@ -31,20 +32,40 @@ const useStyles = makeStyles({
   page: {
     minHeight: "100vh",
     boxSizing: "border-box",
-    padding: "16px",
+    padding: tokens.spacingHorizontalL,
     display: "flex",
     flexWrap: "wrap",
-    gap: "16px",
+    gap: tokens.spacingHorizontalL,
     alignItems: "flex-start",
     backgroundColor: tokens.colorNeutralBackground2,
     color: tokens.colorNeutralForeground1,
+    // One screen, which the panel and the calendar each scroll on their own.
+    [WIDE]: {
+      height: "100vh",
+      flexWrap: "nowrap",
+      alignItems: "stretch",
+      overflow: "hidden",
+    },
   },
-  aside: { flex: "1 1 376px", minWidth: 0, maxWidth: "100%" },
+  aside: {
+    flex: "1 1 376px",
+    minWidth: 0,
+    maxWidth: "100%",
+    [WIDE]: {
+      overflowY: "auto",
+      // Otherwise positioned controls, such as Fluent's hidden inputs, escape its scrolling.
+      position: "relative",
+      // Room for what reaches past the panel's edge, such as the back button and focus outlines.
+      margin: `0 0 0 calc(-1 * ${tokens.spacingHorizontalM})`,
+      padding: `0 ${tokens.spacingHorizontalXS} 0 ${tokens.spacingHorizontalM}`,
+    },
+  },
   main: {
     flex: "999 1 640px",
     minWidth: 0,
     maxWidth: "100%",
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    [WIDE]: { display: "flex", flexDirection: "column" },
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground1,
     overflow: "hidden",
@@ -52,8 +73,8 @@ const useStyles = makeStyles({
   problems: {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    padding: "0 18px 12px",
+    gap: tokens.spacingVerticalS,
+    padding: `0 18px ${tokens.spacingVerticalM}`,
   },
 });
 

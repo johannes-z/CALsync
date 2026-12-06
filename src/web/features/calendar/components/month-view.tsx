@@ -2,32 +2,40 @@ import { makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import { useLanguage, useSettings, useText } from "../../../hooks/context.ts";
 import { eventsOn, monthWeeks, startOfDay } from "../../../utils/dates.ts";
 import { EventChip } from "./event-chip.tsx";
+import { WIDE } from "../../../components/ui-styles.ts";
 import type { ShownEvent } from "../utils/shown.ts";
 
 const SHOWN_PER_DAY = 3;
 
 const useStyles = makeStyles({
-  scroller: { overflowX: "auto" },
-  grid: { minWidth: "640px" },
+  scroller: {
+    overflowX: "auto",
+    [WIDE]: { flex: 1, minHeight: 0, overflowY: "auto" },
+  },
+  grid: {
+    minWidth: "640px",
+    [WIDE]: { minHeight: "100%", display: "flex", flexDirection: "column" },
+  },
   row: {
     display: "grid",
     gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
   },
+  week: { [WIDE]: { flex: 1 } },
   weekday: {
-    padding: "6px 8px",
+    padding: `${tokens.spacingVerticalSNudge} ${tokens.spacingHorizontalS}`,
     color: tokens.colorNeutralForeground3,
     textAlign: "start",
     fontWeight: tokens.fontWeightRegular,
   },
   cell: {
     minHeight: "118px",
-    padding: "4px",
+    padding: tokens.spacingHorizontalXS,
     display: "flex",
     flexDirection: "column",
-    gap: "2px",
+    gap: tokens.spacingVerticalXXS,
     minWidth: 0,
-    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
-    borderLeft: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
   pastDay: { backgroundColor: tokens.colorNeutralBackground3 },
   otherMonth: { color: tokens.colorNeutralForeground4 },
@@ -46,7 +54,7 @@ const useStyles = makeStyles({
   more: {
     alignSelf: "flex-start",
     minHeight: "24px",
-    padding: "0 4px",
+    padding: `0 ${tokens.spacingHorizontalXS}`,
     border: 0,
     borderRadius: tokens.borderRadiusMedium,
     background: "none",
@@ -59,8 +67,8 @@ const useStyles = makeStyles({
       color: tokens.colorBrandForeground2,
     },
     ":focus-visible": {
-      outline: `2px solid ${tokens.colorStrokeFocus2}`,
-      outlineOffset: "2px",
+      outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: tokens.strokeWidthThick,
     },
   },
 });
@@ -99,7 +107,11 @@ export function MonthView({
           ))}
         </div>
         {weeks.map((week) => (
-          <div role="row" key={week[0]?.getTime()} className={styles.row}>
+          <div
+            role="row"
+            key={week[0]?.getTime()}
+            className={mergeClasses(styles.row, styles.week)}
+          >
             {week.map((day) => {
               const all = eventsOn(events, day);
               const hidden = all.length - SHOWN_PER_DAY;

@@ -27,25 +27,27 @@ const useStyles = makeStyles({
     flex: "none",
   },
   row: {
-    ":hover": { backgroundColor: "transparent" },
-    ":active": { backgroundColor: "transparent" },
+    ":hover": { backgroundColor: tokens.colorTransparentBackground },
+    ":active": { backgroundColor: tokens.colorTransparentBackground },
   },
   group: { padding: 0, margin: 0, listStyle: "none" },
   account: {
     display: "block",
-    padding: "10px 14px 2px",
-    fontSize: "12px",
-    lineHeight: "16px",
+    padding: `${tokens.spacingVerticalMNudge} 14px ${tokens.spacingVerticalXXS}`,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
     fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
     overflowWrap: "anywhere",
   },
   // Between groups, so that each account stands apart.
-  divider: { borderTop: `1px solid ${tokens.colorNeutralStroke2}` },
+  divider: {
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
 });
 
 /** Calendars in the order given, in runs of the same account. */
-function byAccount(calendars: CalendarOption[]) {
+export function byAccount(calendars: CalendarOption[]) {
   const groups: { account: string; calendars: CalendarOption[] }[] = [];
   for (const calendar of calendars) {
     const last = groups.at(-1);

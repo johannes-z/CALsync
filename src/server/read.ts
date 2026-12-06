@@ -14,6 +14,12 @@ export const DAYS_BACK = 30;
 export const sourceKeyOf = (calendarId: string, event: CalendarEvent) =>
   sha256(`${calendarId} ${event.key}`);
 
+const findCalendarSql = `
+  SELECT calendars.id, account_id AS accountId, calendars.external_id AS externalId, calendars.name, writable,
+    CASE provider WHEN 'google' THEN accounts.name ELSE '' END AS email
+  FROM calendars JOIN accounts ON accounts.id = account_id
+  WHERE calendars.id = $id`;
+
 export type Connect = (account: Account) => Promise<Connection>;
 
 /** Opens each account at most once, and notes on the account whether it works. */
@@ -28,9 +34,7 @@ export function connections({ db }: Services, open: Connect) {
       action: (connection: Connection, calendar: Calendar) => Promise<T>,
     ): Promise<T> {
       const calendar = db
-        .query<Calendar, { id: string }>(
-          "SELECT id, account_id AS accountId, external_id AS externalId, name, writable FROM calendars WHERE id = $id",
-        )
+        .query<Calendar, { id: string }>(findCalendarSql)
         .get({ id: calendarId });
       const account =
         calendar &&
@@ -93,7 +97,7 @@ async function cachedSources(
 ) {
   const cache = eventCache(services);
   const findCalendar = services.db.query<Calendar, { id: string }>(
-    "SELECT id, account_id AS accountId, external_id AS externalId, name, writable FROM calendars WHERE id = $id",
+    findCalendarSql,
   );
   const problems: { calendarId: string; problem: Problem }[] = [];
   const incomplete: Problem[] = [];
@@ -135,7 +139,7 @@ export async function readEvents(
     .map(({ event, calendar }) => ({
       event,
       calendar,
-      copyTitle: copyTitle(event, calendar.name, config.appearance.title),
+      copyTitle: copyTitle(event, calendar, config.appearance.title),
       ...decide(event),
     }))
     .sort((a, b) => a.event.start.localeCompare(b.event.start));
@@ -156,6 +160,7 @@ export async function preview(
     end: event.end,
     allDay: event.allDay,
     calendar: calendar.name,
+    email: calendar.email,
     ...decision,
   }));
 }

@@ -14,6 +14,8 @@ const CACHE_MS = 5 * 60_000;
 /** Calendar apps poll often, so finished feeds are kept in memory for a few minutes. */
 const cache = new Map<string, { text: Promise<string>; expires: number }>();
 
+export const forgetRenderedFeed = (id: string) => cache.delete(id);
+
 function render(services: Services, id: string, config: FeedConfig) {
   const cached = cache.get(id);
   if (cached && cached.expires > Date.now()) return cached.text;

@@ -12,7 +12,7 @@ const useStyles = makeStyles({
   bar: {
     display: "flex",
     flexWrap: "wrap",
-    gap: "12px",
+    gap: tokens.spacingHorizontalM,
     alignItems: "center",
     padding: "14px 18px",
   },
@@ -26,21 +26,21 @@ const useStyles = makeStyles({
   tabs: {
     display: "flex",
     padding: "3px",
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     borderRadius: tokens.borderRadiusMedium,
   },
   tab: {
     padding: "7px 14px",
     border: 0,
     borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: "transparent",
-    color: "var(--cs-fg)",
+    backgroundColor: tokens.colorTransparentBackground,
+    color: tokens.colorNeutralForeground1,
     font: "inherit",
     cursor: "pointer",
-    ":hover": { backgroundColor: "var(--cs-hover)" },
+    ":hover": { backgroundColor: tokens.colorNeutralBackground1Hover },
     ":focus-visible": {
-      outline: `2px solid ${tokens.colorStrokeFocus2}`,
-      outlineOffset: "-2px",
+      outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: `calc(-1 * ${tokens.strokeWidthThick})`,
     },
   },
   selected: {
@@ -48,7 +48,11 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
     ":hover": { backgroundColor: tokens.colorNeutralStroke2 },
   },
-  nav: { display: "flex", alignItems: "center", gap: "4px" },
+  nav: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.spacingHorizontalXS,
+  },
 });
 
 export function CalendarToolbar({

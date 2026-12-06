@@ -21,13 +21,19 @@ describe("NameTemplateField", () => {
   test("fills in the placeholders for an example event", async () => {
     await show(
       <NameTemplateField
-        value="work: {event_name} _ {calendar_name}"
+        value="work: {event_name} _ {calendar_name} _ {email}"
         onChange={() => {}}
-        example={{ title: "Weekly planning", calendar: "Outlook" }}
+        example={{
+          title: "Weekly planning",
+          calendar: "Outlook",
+          email: "me@example.com",
+        }}
       />,
     );
     expect(screen.getByText("Weekly planning")).toBeTruthy();
-    expect(screen.getByText("work: Weekly planning _ Outlook")).toBeTruthy();
+    expect(
+      screen.getByText("work: Weekly planning _ Outlook _ me@example.com"),
+    ).toBeTruthy();
   });
 
   test("says when there is no event to preview", async () => {

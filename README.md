@@ -39,6 +39,8 @@ This starts the app on http://localhost:3000 with a stand-in for Google and the 
 
 To back up, run `sqlite3 data/calendar-sync.sqlite ".backup backup.sqlite"` and keep `SECRET_KEY` somewhere else.
 
+To move to another server, use Export under Settings, then Import on the new server, signed in. Import replaces everything that account has there. The file contains your logins unencrypted, so keep it as safe as a password. Feed links keep working if the new server has the same `PUBLIC_URL`. Google logins keep working if it uses the same Google OAuth client.
+
 ## Block work time with private events
 
 Outlook can include one personal account in your work availability, but only its primary calendar and without filters. Connect a separate Google account, create a rule from your private calendars to its primary calendar, and add that account in Outlook on the web under Add calendar, Add personal calendars.

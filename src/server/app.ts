@@ -14,6 +14,7 @@ import { configProblem, FeedConfig, RuleConfig } from "./rule.ts";
 import { preview, viewEvents } from "./read.ts";
 import { readSettings, Settings } from "./settings.ts";
 import type { Synchronizer } from "./sync.ts";
+import { transferRoutes } from "./transfer.ts";
 
 interface RunRow {
   id: number;
@@ -385,6 +386,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
       },
     )
     .use(feedRoutes(services, checkConfig))
+    .use(transferRoutes(services, synchronizer))
     // shortcut: only the latest 200 runs are listed, add paging when people need older history.
     .get("/runs", ({ user }) =>
       db

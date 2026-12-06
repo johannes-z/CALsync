@@ -18,9 +18,9 @@ import { useUiStyles } from "../../../components/ui-styles.ts";
 const useStyles = makeStyles({
   item: {
     display: "flex",
-    gap: "12px",
+    gap: tokens.spacingHorizontalM,
     alignItems: "baseline",
-    padding: "8px 14px",
+    padding: `${tokens.spacingVerticalS} 14px`,
   },
   warning: { color: tokens.colorPaletteMarigoldForeground1 },
   failed: { color: tokens.colorPaletteRedForeground1 },

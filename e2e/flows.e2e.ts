@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { darkTheme, lightTheme } from "../src/web/lib/theme.ts";
 import {
   addFeed,
   connectGoogle,
@@ -7,6 +8,7 @@ import {
   seedWeek,
   setFeed,
   signIn,
+  rgb,
   test,
   WORK,
 } from "./fixtures.ts";
@@ -336,10 +338,13 @@ test("settings apply at once and belong to the account", async ({
   await expect(
     page.getByRole("main").getByText("29. Nov. bis 5. Dez. 2026"),
   ).toBeVisible();
-  // The plan's light colors, although the browser prefers dark.
+  // The light theme, although the browser prefers dark.
   const background = (target: typeof page) => () =>
-    target.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await expect.poll(background(page)).toBe("rgb(244, 245, 246)");
+    target.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+  const light = rgb(lightTheme.colorNeutralBackground2);
+  await expect.poll(background(page)).toBe(light);
 
   // Another browser, with nothing stored, signed in to the same account.
   const other = await browser.newPage();
@@ -352,9 +357,11 @@ test("settings apply at once and belong to the account", async ({
   await expect(
     other.getByRole("main").getByText("29. Nov. bis 5. Dez. 2026"),
   ).toBeVisible();
-  await expect.poll(background(other)).toBe("rgb(244, 245, 246)");
+  await expect.poll(background(other)).toBe(light);
   await other.getByRole("radio", { name: "System" }).click();
-  await expect.poll(background(other)).toBe("rgb(16, 17, 18)");
+  await expect
+    .poll(background(other))
+    .toBe(rgb(darkTheme.colorNeutralBackground2));
   await other.close();
 });
 

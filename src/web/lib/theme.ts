@@ -25,40 +25,39 @@ const brand: BrandVariants = {
   160: "#f3f0ff",
 };
 
+/** The logo's colors besides the violet in `brand`. */
+const INK = "#2a1a66";
+const ORANGE = "#e8661e";
+
 const font = "'Segoe UI', 'Segoe UI Variable', system-ui, sans-serif";
+const mono = "ui-monospace, Consolas, monospace";
+
+const GREY = /^#([0-9a-f]{2})\1\1$/i;
+
+function inkGrey(grey: string, saturation: number) {
+  const lightness = Number.parseInt(grey.slice(1, 3), 16) / 255;
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  // HSL at the ink's hue of 252°, which lies between blue and magenta.
+  const channels = [chroma * 0.2, 0, chroma].map((offset) =>
+    Math.round((lightness - chroma / 2 + offset) * 255),
+  );
+  return `#${channels.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Fluent's neutral colors, every one a grey, tinted toward the logo's ink. */
+function inked(theme: Theme, saturation: number): Theme {
+  const result: Theme = { ...theme };
+  for (const [name, value] of Object.entries(theme))
+    if (typeof value === "string" && GREY.test(value))
+      Object.assign(result, { [name]: inkGrey(value, saturation) });
+  return result;
+}
 
 export const darkTheme: Theme = {
-  ...createDarkTheme(brand),
+  ...inked(createDarkTheme(brand), 0.14),
   fontFamilyBase: font,
-  colorNeutralBackground1: "#17181a",
-  colorNeutralBackground1Hover: "#232629",
-  colorNeutralBackground1Pressed: "#2f3236",
-  colorNeutralBackground1Selected: "#2a2640",
-  colorNeutralBackground2: "#101112",
-  colorNeutralBackground3: "#0c0d0e",
-  colorNeutralBackground4: "#232527",
-  colorNeutralBackground5: "#2b2d30",
-  colorNeutralBackground6: "#3a3e43",
-  colorSubtleBackgroundHover: "#232629",
-  colorSubtleBackgroundPressed: "#2f3236",
-  colorNeutralStroke1: "#4a4d52",
-  colorNeutralStroke2: "#2b2d30",
-  colorNeutralStroke3: "#232527",
-  colorNeutralForeground1: "#f2f3f4",
-  colorNeutralForeground2: "#d6d9dc",
-  colorNeutralForeground3: "#a9adb2",
-  colorNeutralForeground4: "#8b9096",
-  colorNeutralForegroundDisabled: "#6f747a",
-  colorNeutralStrokeDisabled: "#2b2d30",
-  colorNeutralStroke1Hover: "#7b8087",
-  colorNeutralStroke1Pressed: "#9ba0a6",
-  colorNeutralStrokeAccessible: "#7b8087",
-  colorNeutralStrokeAccessibleHover: "#9ba0a6",
-  colorNeutralStrokeAccessiblePressed: "#b0b4b9",
-  // The check mark on violet, and the switch's knob.
-  colorNeutralForegroundInverted: "#101112",
-  colorNeutralBackgroundDisabled: "#232527",
-  // Lighter than the logo's violet, for 4.5:1 contrast on dark surfaces.
+  fontFamilyMonospace: mono,
+  // Lighter than the logo's violet, for 4.5:1 contrast on dark surfaces, as in the logo for dark backgrounds.
   colorBrandForeground1: "#b09dff",
   colorBrandForeground2: "#c1b2ff",
   colorBrandForegroundLink: "#b09dff",
@@ -67,19 +66,19 @@ export const darkTheme: Theme = {
   colorBrandBackground: "#b09dff",
   colorBrandBackgroundHover: "#c1b2ff",
   colorBrandBackgroundPressed: "#9f88ff",
-  colorNeutralForegroundOnBrand: "#2a1a66",
+  colorNeutralForegroundOnBrand: INK,
   colorCompoundBrandBackground: "#b09dff",
   colorCompoundBrandBackgroundHover: "#c1b2ff",
   colorCompoundBrandBackgroundPressed: "#9f88ff",
   colorCompoundBrandStroke: "#b09dff",
-  colorStrokeFocus2: "#ffffff",
+  // Marks the current time.
+  colorPaletteDarkOrangeBorder2: ORANGE,
 };
 
 export const lightTheme: Theme = {
-  ...createLightTheme(brand),
+  ...inked(createLightTheme(brand), 0.1),
   fontFamilyBase: font,
-  colorNeutralBackground2: "#f4f5f6",
-  colorNeutralBackground3: "#eceef0",
+  fontFamilyMonospace: mono,
   // The logo's violet, 5.2:1 with white text.
   colorBrandBackground: "#6d4aff",
   colorBrandBackgroundHover: "#5c3ed9",
@@ -92,4 +91,5 @@ export const lightTheme: Theme = {
   colorCompoundBrandBackgroundPressed: "#4c32b2",
   colorCompoundBrandStroke: "#6d4aff",
   colorCompoundBrandForeground1: "#6d4aff",
+  colorPaletteDarkOrangeBorder2: ORANGE,
 };

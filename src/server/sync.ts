@@ -147,8 +147,9 @@ export class Synchronizer {
     });
   }
 
+  /** Also waits for operations that start while it waits. */
   async idle(): Promise<void> {
-    await Promise.allSettled(this.running.values());
+    while (this.running.size) await Promise.allSettled(this.running.values());
   }
 
   /** Only one operation per rule at a time. Later ones wait. */
@@ -293,7 +294,7 @@ export class Synchronizer {
     result.excluded = entries.length - included.length;
 
     const targets = included.flatMap(({ event, calendar }) => {
-      const copy = toCopy(event, calendar.name, config);
+      const copy = toCopy(event, calendar, config);
       const hash = sha256(JSON.stringify(copy));
       const sourceKey = sourceKeyOf(calendar.id, event);
       return config.destinations.map((calendarId) => ({

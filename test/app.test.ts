@@ -35,7 +35,7 @@ afterAll(() => {
 });
 
 /** A browser with its own cookies. */
-function browser() {
+function browser(server = app) {
   const cookies = new Map<string, string>();
   async function send(
     method: string,
@@ -43,7 +43,7 @@ function browser() {
     body?: unknown,
     origin = ORIGIN,
   ) {
-    const response = await app.handle(
+    const response = await server.handle(
       new Request(ORIGIN + path, {
         method,
         headers: {
@@ -77,9 +77,9 @@ function browser() {
   return { send, visit, json, cookies };
 }
 
-async function signedIn(sub: string, email: string) {
+async function signedIn(sub: string, email: string, server = app) {
   google.state.person = { sub, email, email_verified: true, name: email };
-  const user = browser();
+  const user = browser(server);
   expect(await user.visit("/auth/login/test")).toBe(`${ORIGIN}/`);
   return user;
 }
@@ -361,6 +361,90 @@ test("settings belong to the account", async () => {
   ).toBe(422);
   const other = await signedIn("52", "other@example.com");
   expect((await other.json("GET", "/api/me")).settings.theme).toBe("system");
+});
+
+test("everything moves to another server, replacing what is there, and is never copied twice", async () => {
+  google.reset(["primary", "work"]);
+  const me = await signedIn("71", "me@example.com");
+  await me.visit("/auth/google");
+  const [account] = await me.json("GET", "/api/accounts");
+  const calendar = (name: string) =>
+    account.calendars.find((item: { name: string }) => item.name === name).id;
+  await me.send("PUT", "/api/settings", {
+    weekStart: 0,
+    theme: "dark",
+    language: "de",
+  });
+  google.add("primary", "Dentist", {});
+  const { id } = await me.json(
+    "POST",
+    "/api/rules",
+    rule({ sources: [calendar("primary")], destinations: [calendar("work")] }),
+  );
+  await me.json("POST", `/api/rules/${id}/sync`, {});
+  const { name, timeZone, otherwise } = rule();
+  await me.json("POST", "/api/feeds", {
+    name,
+    timeZone,
+    otherwise,
+    sources: [calendar("primary")],
+    filters: [],
+    appearance: { title: "{event_name}", description: false, location: false },
+  });
+  const [feed] = await me.json("GET", "/api/feeds");
+  const response = await me.send("GET", "/api/export");
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const exported = await response.json();
+  expect(exported.rules[0].copies).toHaveLength(1);
+
+  // Another server, with another key, where the account was connected again meanwhile.
+  const config = loadConfig(
+    testConfig(google.url, {
+      SECRET_KEY: Buffer.alloc(32, 9).toString("base64"),
+    }),
+  );
+  const elsewhere = {
+    config,
+    db: openDatabase(":memory:"),
+    vault: await Vault.create(config.secretKey),
+  };
+  const moved = createApp(elsewhere, new Synchronizer(elsewhere));
+  const there = await signedIn("71", "me@example.com", moved);
+  await there.visit("/auth/google");
+  expect((await there.send("POST", "/api/import", exported)).status).toBe(200);
+  expect(await there.json("GET", "/api/export")).toEqual(exported);
+  expect((await there.json("GET", "/api/me")).settings.theme).toBe("dark");
+  expect((await there.json("GET", "/api/feeds"))[0].url).toBe(feed.url);
+  // The login works with the new key, and the copy made before is known.
+  expect(await there.json("POST", `/api/rules/${id}/sync`, {})).toMatchObject({
+    status: "done",
+    created: 0,
+  });
+  expect(google.live("work")).toHaveLength(1);
+
+  // On the same server, the data belongs to someone else.
+  const other = await signedIn("72", "other@example.com");
+  await other.visit("/auth/google");
+  const before = await other.json("GET", "/api/export");
+  expect(await other.json("POST", "/api/import", exported)).toMatchObject({
+    code: "importConflict",
+  });
+  expect(
+    await other.json("POST", "/api/import", { ...exported, version: 2 }),
+  ).toMatchObject({ code: "importInvalid" });
+  expect(
+    await other.json("POST", "/api/import", {
+      ...exported,
+      rules: [
+        {
+          ...exported.rules[0],
+          copies: [],
+          config: { ...exported.rules[0].config, sources: ["unknown"] },
+        },
+      ],
+    }),
+  ).toMatchObject({ code: "importInvalid" });
+  expect(await other.json("GET", "/api/export")).toEqual(before);
 });
 
 test("Google calendars keep Google's color, feed calendars get the one chosen", async () => {

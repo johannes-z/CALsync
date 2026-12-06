@@ -100,6 +100,10 @@ export const test = base.extend<{ fresh: void }>({
 });
 export { expect };
 
+/** A `#rrggbb` color as the browser computes it. */
+export const rgb = (hex: string) =>
+  `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+
 export async function signIn(page: Page, email = "me@example.com") {
   await call("POST", "/person", { sub: email, email, name: email });
   await page.goto("/");

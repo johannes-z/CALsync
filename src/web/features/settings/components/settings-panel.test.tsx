@@ -40,11 +40,11 @@ describe("SettingsPanel", () => {
     ).toBe("true");
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     await waitFor(() =>
-      expect(document.documentElement.dataset.theme).toBe("dark"),
+      expect(document.documentElement.style.colorScheme).toBe("dark"),
     );
     fireEvent.click(screen.getByRole("radio", { name: "Light" }));
     await waitFor(() =>
-      expect(document.documentElement.dataset.theme).toBe("light"),
+      expect(document.documentElement.style.colorScheme).toBe("light"),
     );
     expect(saved.calls.at(-1)?.[0]).toEqual({
       weekStart: 1,
@@ -82,5 +82,33 @@ describe("SettingsPanel", () => {
         "Google did not respond or is limiting requests.",
       ),
     ).toBeTruthy();
+  });
+
+  test("imports a file only after agreeing to replace everything", async () => {
+    const imported = spy<[unknown], Promise<void>>(async () => {});
+    await show(<SettingsPanel />, "en", {}, stubApi({ importData: imported }));
+    const choose = (text: string) =>
+      fireEvent.change(screen.getByTestId("import-file"), {
+        target: { files: [new File([text], "calsync.json")] },
+      });
+
+    choose("not json");
+    expect(
+      await screen.findByText(
+        "The file is not a CALsync export, or it is damaged.",
+      ),
+    ).toBeTruthy();
+
+    choose('{"format":"calsync"}');
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Replace everything?")).toBeNull(),
+    );
+    expect(imported.calls).toEqual([]);
+
+    choose('{"format":"calsync"}');
+    fireEvent.click(await screen.findByRole("button", { name: "Replace" }));
+    expect(await screen.findByText("Imported.")).toBeTruthy();
+    expect(imported.calls).toEqual([[{ format: "calsync" }]]);
   });
 });

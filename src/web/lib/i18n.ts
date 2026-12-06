@@ -283,6 +283,16 @@ const en = {
     theme: "Theme",
     themes: { system: "System", light: "Light", dark: "Dark" },
     language: "Language",
+    transfer: "Move to another server",
+    transferHint:
+      "The export contains your accounts with their logins, your rules, feeds and settings. Keep the file as safe as a password.",
+    export: "Export",
+    import: "Import…",
+    importQuestion: "Replace everything?",
+    importExplain:
+      "Your accounts, rules, feeds and settings here are replaced by those in the file. Events your current rules copied stay in their calendars.",
+    replace: "Replace",
+    imported: "Imported.",
   },
 };
 
@@ -575,6 +585,16 @@ const de: Texts = {
     theme: "Design",
     themes: { system: "System", light: "Hell", dark: "Dunkel" },
     language: "Sprache",
+    transfer: "Auf einen anderen Server umziehen",
+    transferHint:
+      "Der Export enthält deine Konten samt Anmeldungen, deine Regeln, Feeds und Einstellungen. Bewahre die Datei so sicher wie ein Passwort auf.",
+    export: "Exportieren",
+    import: "Importieren…",
+    importQuestion: "Alles ersetzen?",
+    importExplain:
+      "Deine Konten, Regeln, Feeds und Einstellungen hier werden durch die aus der Datei ersetzt. Termine, die deine bisherigen Regeln kopiert haben, bleiben in ihren Kalendern.",
+    replace: "Ersetzen",
+    imported: "Importiert.",
   },
 };
 

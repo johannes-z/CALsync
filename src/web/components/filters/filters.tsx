@@ -1,4 +1,4 @@
-import { Button, makeStyles } from "@fluentui/react-components";
+import { Button, makeStyles, tokens } from "@fluentui/react-components";
 import { AddRegular } from "@fluentui/react-icons";
 import type { PreviewEvent } from "../../lib/api.ts";
 import { useText } from "../../hooks/context.ts";
@@ -19,8 +19,8 @@ const useStyles = makeStyles({
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: "8px 12px",
-    padding: "0 2px",
+    gap: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    padding: `0 ${tokens.spacingHorizontalXXS}`,
   },
   label: { flex: 1, whiteSpace: "nowrap" },
 });

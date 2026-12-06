@@ -85,6 +85,15 @@ export function stubApi(overrides: Partial<Api> = {}): Api {
     newFeedLink: nothing,
     deleteFeed: nothing,
     runs: async () => [],
+    exportData: async () => ({
+      format: "calsync",
+      version: 1,
+      settings: DEFAULT_SETTINGS,
+      accounts: [],
+      rules: [],
+      feeds: [],
+    }),
+    importData: nothing,
     ...overrides,
   };
 }

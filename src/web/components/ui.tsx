@@ -145,7 +145,7 @@ export function Confirm({
   onCancel,
   danger,
 }: {
-  /** For deleting: the plan's red confirm button. */
+  /** For deleting: a red confirm button. */
   danger?: boolean;
   open: boolean;
   title: string;

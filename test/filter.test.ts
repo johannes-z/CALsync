@@ -116,7 +116,7 @@ test("a copy carries only what the rule allows", () => {
   const { appearance } = rule();
   const copy = toCopy(
     source,
-    "Private",
+    { name: "Private", email: "" },
     rule({ appearance: { ...appearance, title: "Busy ({calendar_name})" } }),
   );
   expect(copy.title).toBe("Busy (Private)");
@@ -147,10 +147,14 @@ test("invalid rules are explained", () => {
 test("names can combine text and placeholders", () => {
   const { appearance } = rule();
   const named = (title: string) =>
-    toCopy(event(), "Private", rule({ appearance: { ...appearance, title } }))
-      .title;
+    toCopy(
+      event(),
+      { name: "Private", email: "me@example.com" },
+      rule({ appearance: { ...appearance, title } }),
+    ).title;
   expect(named("work: {event_name} _ {calendar_name}")).toBe(
     "work: Dentist _ Private",
   );
+  expect(named("{event_name} ({email})")).toBe("Dentist (me@example.com)");
   expect(named("{unknown} {event_name}")).toBe("{unknown} Dentist");
 });

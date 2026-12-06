@@ -16,9 +16,13 @@ import type { CalendarOption } from "../../../components/calendar-list.tsx";
 import { clock, type ShownEvent } from "../utils/shown.ts";
 
 const useStyles = makeStyles({
-  body: { display: "flex", flexDirection: "column", gap: "8px" },
+  body: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.spacingVerticalS,
+  },
   muted: { color: tokens.colorNeutralForeground3 },
-  list: { margin: 0, paddingLeft: "20px" },
+  list: { margin: 0, paddingLeft: tokens.spacingHorizontalXL },
 });
 
 export function EventDetails({

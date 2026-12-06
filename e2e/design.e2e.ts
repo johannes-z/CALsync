@@ -1,22 +1,25 @@
-// Screenshots only show that nothing changed; these check the UI plan's values, which are for dark.
+// Screenshots only show that nothing changed; these check that controls use the theme's colors, in dark.
 import type { Locator, Page } from "@playwright/test";
-import { expect, google, seedWeek, test } from "./fixtures.ts";
+import { darkTheme } from "../src/web/lib/theme.ts";
+import { expect, google, rgb, seedWeek, test } from "./fixtures.ts";
 
 type Expected = Partial<Record<keyof CSSStyleDeclaration, string>>;
 
-const hex = (value: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) =>
-    Number.parseInt(value.slice(i, i + 2), 16),
-  );
-  return `rgb(${r}, ${g}, ${b})`;
-};
-const border = (color: string) => ({
-  borderTopColor: hex(color),
-  borderRightColor: hex(color),
-  borderBottomColor: hex(color),
-  borderLeftColor: hex(color),
-});
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
+type ColorToken = {
+  [K in keyof typeof darkTheme]-?: K extends `color${string}` ? K : never;
+}[keyof typeof darkTheme];
+/** A color of the theme, as the browser computes it. */
+const token = (name: ColorToken) => {
+  const value = darkTheme[name];
+  return value === "transparent" ? TRANSPARENT : rgb(value);
+};
+const border = (name: ColorToken) => ({
+  borderTopColor: token(name),
+  borderRightColor: token(name),
+  borderBottomColor: token(name),
+  borderLeftColor: token(name),
+});
 
 /** Waits for transitions, then compares computed styles. */
 async function looks(locator: Locator, expected: Expected) {
@@ -60,17 +63,19 @@ test("primary buttons", async ({ page }) => {
   await page.goto("/accounts");
   const button = page.getByRole("link", { name: "Connect a Google account" });
   await looks(button, {
-    backgroundColor: hex("#b09dff"),
-    color: hex("#2a1a66"),
+    backgroundColor: token("colorBrandBackground"),
+    color: token("colorNeutralForegroundOnBrand"),
     borderTopLeftRadius: "4px",
     minHeight: "44px",
     fontWeight: "600",
   });
-  await hovered(page, button, { backgroundColor: hex("#c1b2ff") });
+  await hovered(page, button, {
+    backgroundColor: token("colorBrandBackgroundHover"),
+  });
   await looks(page.getByRole("button", { name: "Add feed" }), {
     // Disabled while the form is empty.
-    color: hex("#6f747a"),
-    ...border("#2b2d30"),
+    color: token("colorNeutralForegroundDisabled"),
+    ...border("colorNeutralStrokeDisabled"),
   });
 });
 
@@ -78,45 +83,48 @@ test("secondary and icon buttons", async ({ page }) => {
   await page.goto("/");
   const today = page.getByRole("button", { name: "Today" });
   await looks(today, {
-    ...border("#4a4d52"),
+    ...border("colorNeutralStroke1"),
     backgroundColor: TRANSPARENT,
-    color: hex("#f2f3f4"),
+    color: token("colorNeutralForeground1"),
     borderTopLeftRadius: "4px",
     minHeight: "44px",
   });
   await hovered(page, today, {
-    ...border("#7b8087"),
-    backgroundColor: hex("#232629"),
+    ...border("colorNeutralStroke1Hover"),
+    backgroundColor: token("colorNeutralBackground1Hover"),
   });
 
   const previous = page.getByRole("button", { name: "Previous" });
   await looks(previous, {
     width: "44px",
     height: "44px",
-    color: hex("#a9adb2"),
+    color: token("colorNeutralForeground3"),
     backgroundColor: TRANSPARENT,
     borderTopLeftRadius: "4px",
   });
   await hovered(page, previous, {
-    backgroundColor: hex("#232629"),
-    color: hex("#f2f3f4"),
+    backgroundColor: token("colorNeutralBackground1Hover"),
+    color: token("colorNeutralForeground1"),
   });
 });
 
 test("danger and warning buttons", async ({ page }) => {
   await page.goto("/accounts");
   const remove = page.getByRole("button", { name: "Remove Outlook feed" });
-  await looks(remove, { color: hex("#ff7b72"), width: "44px", height: "44px" });
+  await looks(remove, {
+    color: token("colorStatusDangerForeground1"),
+    width: "44px",
+    height: "44px",
+  });
   await hovered(page, remove, {
-    backgroundColor: hex("#3a1d1b"),
-    color: hex("#ff9d96"),
+    backgroundColor: token("colorStatusDangerBackground1"),
   });
   await remove.click();
   await looks(
     page.getByRole("dialog").getByRole("button", { name: "Remove" }),
     {
-      backgroundColor: hex("#ffb4a6"),
-      color: hex("#3a0f08"),
+      backgroundColor: token("colorStatusDangerBackground3"),
+      color: token("colorNeutralForegroundStaticInverted"),
     },
   );
 });
@@ -125,20 +133,26 @@ test("choice groups", async ({ page }) => {
   await openRule(page);
   const group = page.getByRole("radiogroup", { name: "Everything else" });
   await looks(group, {
-    backgroundColor: hex("#222427"),
+    backgroundColor: token("colorNeutralBackground3"),
+    ...border("colorNeutralStroke2"),
     borderTopLeftRadius: "4px",
-    borderTopWidth: "0px",
+    borderTopWidth: "1px",
     paddingTop: "0px",
   });
   await looks(group.getByRole("radio", { name: "Include" }), {
-    backgroundColor: hex("#3a3e43"),
-    color: hex("#b09dff"),
+    backgroundColor: token("colorNeutralBackground1"),
+    color: token("colorBrandForeground1"),
     fontWeight: "600",
     minHeight: "40px",
   });
   const other = group.getByRole("radio", { name: "Exclude" });
-  await looks(other, { backgroundColor: TRANSPARENT, color: hex("#d6d9dc") });
-  await hovered(page, other, { backgroundColor: hex("#2d3034") });
+  await looks(other, {
+    backgroundColor: TRANSPARENT,
+    color: token("colorNeutralForeground2"),
+  });
+  await hovered(page, other, {
+    backgroundColor: token("colorNeutralBackground3Hover"),
+  });
 });
 
 test("switches", async ({ page }) => {
@@ -149,7 +163,7 @@ test("switches", async ({ page }) => {
   await looks(track, {
     width: "40px",
     height: "22px",
-    backgroundColor: hex("#b09dff"),
+    backgroundColor: token("colorCompoundBrandBackground"),
   });
 
   // The knob: 16px, centred, 2px from the edge on its side.
@@ -187,8 +201,13 @@ test("switches", async ({ page }) => {
 test("list rows fill their card when hovered", async ({ page }) => {
   await page.goto("/");
   const row = page.getByRole("link", { name: "New rule" });
-  await looks(row, { minHeight: "44px", color: hex("#f2f3f4") });
-  await hovered(page, row, { backgroundColor: hex("#232629") });
+  await looks(row, {
+    minHeight: "44px",
+    color: token("colorNeutralForeground1"),
+  });
+  await hovered(page, row, {
+    backgroundColor: token("colorNeutralBackground1Hover"),
+  });
   // The only row of its card: the hover reaches the card's border on every side.
   const card = row.locator("xpath=ancestor::ul[1]");
   const [inner, outer] = await Promise.all([
@@ -205,13 +224,13 @@ test("text inputs and dropdowns", async ({ page }) => {
   await openRule(page);
   const field = page.getByLabel("Rule name").locator("..");
   const input = {
-    ...border("#4a4d52"),
-    backgroundColor: hex("#101112"),
+    ...border("colorNeutralStroke1"),
+    backgroundColor: token("colorNeutralBackground1"),
     borderTopLeftRadius: "4px",
     minHeight: "40px",
   };
   await looks(field, input);
-  await hovered(page, field, border("#7b8087"));
+  await hovered(page, field, border("colorNeutralStroke1Hover"));
 
   const dropdown = page
     .getByRole("combobox", { name: "Copy from" })
@@ -225,7 +244,10 @@ test("text inputs and dropdowns", async ({ page }) => {
     .getByLabel("Title comparison")
     .selectOption({ label: "matches regex" });
   await page.getByLabel("Title value").fill("(unclosed");
-  await looks(page.getByLabel("Title value").locator(".."), border("#ff7b72"));
+  await looks(
+    page.getByLabel("Title value").locator(".."),
+    border("colorPaletteRedBorder2"),
+  );
 });
 
 test("dropdown options", async ({ page }) => {
@@ -233,13 +255,15 @@ test("dropdown options", async ({ page }) => {
   await page.getByRole("combobox", { name: "Copy from" }).click();
   const list = page.getByRole("menu");
   await looks(list, {
-    backgroundColor: hex("#1d1f22"),
-    ...border("#2b2d30"),
+    backgroundColor: token("colorNeutralBackground1"),
+    ...border("colorTransparentStroke"),
     borderTopLeftRadius: "4px",
   });
   const option = list.getByRole("menuitemcheckbox").first();
   await looks(option, { minHeight: "36px", borderTopLeftRadius: "4px" });
-  await hovered(page, option, { backgroundColor: hex("#2d3034") });
+  await hovered(page, option, {
+    backgroundColor: token("colorNeutralBackground1Hover"),
+  });
 });
 
 test("checkboxes", async ({ page }) => {
@@ -251,11 +275,11 @@ test("checkboxes", async ({ page }) => {
     width: "20px",
     height: "20px",
     borderTopLeftRadius: "4px",
-    ...border("#7b8087"),
+    ...border("colorNeutralStrokeAccessible"),
   });
   await page.getByRole("checkbox", { name: /Family/ }).check();
   await page.mouse.move(0, 0);
-  await looks(box, { backgroundColor: hex("#b09dff") });
+  await looks(box, { backgroundColor: token("colorCompoundBrandBackground") });
 });
 
 test("day headers line up with their columns, also beside the scrollbar", async ({
@@ -338,4 +362,37 @@ test("a long panel title stays on one line, and shows in full on hover", async (
   });
   // One line high.
   expect((await title.boundingBox())!.height).toBeLessThanOrEqual(30);
+});
+
+test("on a wide screen the page never scrolls: panel and calendar end together and scroll on their own", async ({
+  page,
+}) => {
+  const layout = () =>
+    page.evaluate(() => {
+      const aside = document.querySelector("aside");
+      const main = document.querySelector("main");
+      if (!aside || !main) throw new Error("The page has no panel or calendar");
+      return {
+        pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
+        panelScrolls: aside.scrollHeight > aside.clientHeight,
+        panelBottom: Math.round(aside.getBoundingClientRect().bottom),
+        calendarBottom: Math.round(main.getBoundingClientRect().bottom),
+      };
+    });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+  const home = await layout();
+  expect(home.pageScrolls).toBe(false);
+  expect(home.panelBottom).toBe(home.calendarBottom);
+
+  // Longer than the screen.
+  await openRule(page);
+  const rule = await layout();
+  expect(rule).toMatchObject({ pageScrolls: false, panelScrolls: true });
+  expect(rule.panelBottom).toBe(rule.calendarBottom);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+  expect((await layout()).pageScrolls).toBe(true);
 });

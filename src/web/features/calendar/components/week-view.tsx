@@ -8,6 +8,7 @@ import {
   visibleRange,
 } from "../../../utils/dates.ts";
 import { EventChip } from "./event-chip.tsx";
+import { WIDE } from "../../../components/ui-styles.ts";
 import type { ShownEvent } from "../utils/shown.ts";
 
 const HOUR = 54;
@@ -19,20 +20,26 @@ const scrollToFirstHour = (hours: HTMLDivElement | null) => {
 };
 
 const useStyles = makeStyles({
-  scroller: { overflowX: "auto" },
-  inner: { minWidth: "640px" },
+  scroller: {
+    overflowX: "auto",
+    [WIDE]: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" },
+  },
+  inner: {
+    minWidth: "640px",
+    [WIDE]: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" },
+  },
   row: {
     display: "grid",
     gridTemplateColumns: "52px repeat(7, minmax(0, 1fr))",
   },
   // Leaves room for the hour grid's scrollbar, so that the days line up with their columns.
   gutter: { overflowY: "hidden", scrollbarGutter: "stable" },
-  head: { textAlign: "center", padding: "4px 0" },
+  head: { textAlign: "center", padding: `${tokens.spacingVerticalXS} 0` },
   weekday: { color: tokens.colorNeutralForeground3 },
   date: {
     display: "inline-block",
     minWidth: "28px",
-    lineHeight: "28px",
+    lineHeight: tokens.lineHeightBase500,
     borderRadius: tokens.borderRadiusCircular,
     fontWeight: tokens.fontWeightSemibold,
   },
@@ -44,40 +51,41 @@ const useStyles = makeStyles({
   pastDay: { backgroundColor: tokens.colorNeutralBackground3 },
   allDay: {
     minHeight: "34px",
-    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
   allDayCell: {
-    padding: "2px 3px",
+    padding: `${tokens.spacingVerticalXXS} 3px`,
     display: "flex",
     flexDirection: "column",
-    gap: "2px",
+    gap: tokens.spacingVerticalXXS,
   },
   hours: {
     height: "max(420px, calc(100vh - 230px))",
+    [WIDE]: { height: "auto", flex: 1, minHeight: 0 },
     overflowY: "auto",
     scrollbarGutter: "stable",
   },
   label: {
     height: `${HOUR}px`,
     boxSizing: "border-box",
-    padding: "2px 8px 0 0",
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS} 0 0`,
     textAlign: "right",
-    fontSize: "12px",
-    lineHeight: "16px",
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
     color: tokens.colorNeutralForeground3,
   },
   day: {
     position: "relative",
     height: `${HOUR * 24}px`,
-    borderLeft: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundImage: `repeating-linear-gradient(transparent 0 ${HOUR - 1}px, ${tokens.colorNeutralStroke3} ${HOUR - 1}px ${HOUR}px)`,
+    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundImage: `repeating-linear-gradient(${tokens.colorTransparentBackground} 0 ${HOUR - 1}px, ${tokens.colorNeutralStroke3} ${HOUR - 1}px ${HOUR}px)`,
   },
   now: {
     position: "absolute",
     left: 0,
     right: 0,
-    height: "2px",
-    backgroundColor: "var(--cs-now)",
+    height: tokens.strokeWidthThick,
+    backgroundColor: tokens.colorPaletteDarkOrangeBorder2,
     zIndex: 1,
     pointerEvents: "none",
   },

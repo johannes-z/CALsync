@@ -79,7 +79,7 @@ const selection = {
 };
 
 const texts = {
-  /** May contain {event_name} and {calendar_name}. */
+  /** May contain {event_name}, {calendar_name} and {email}. */
   title: t.String({ minLength: 1, maxLength: 200 }),
   description: t.Boolean(),
   location: t.Boolean(),

@@ -16,7 +16,6 @@ import {
 } from "@fluentui/react-components";
 import { createElement } from "react";
 
-const v = (name: string) => `var(--cs-${name})`;
 const borders = (color: string) => ({
   borderTopColor: color,
   borderRightColor: color,
@@ -29,122 +28,128 @@ const useButton = makeStyles({
   base: {
     minHeight: "44px",
     minWidth: "auto",
-    padding: "8px 14px",
+    padding: `${tokens.spacingVerticalS} 14px`,
     borderRadius: tokens.borderRadiusMedium,
-    gap: "8px",
-    fontSize: "14px",
-    lineHeight: "20px",
-    fontWeight: 600,
+    gap: tokens.spacingHorizontalS,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+    fontWeight: tokens.fontWeightSemibold,
     textDecorationLine: "none",
   },
   secondary: {
-    backgroundColor: "transparent",
-    color: v("fg"),
-    ...borders(v("border")),
+    backgroundColor: tokens.colorTransparentBackground,
+    color: tokens.colorNeutralForeground1,
+    ...borders(tokens.colorNeutralStroke1),
     ":hover": {
-      backgroundColor: v("hover"),
-      color: v("fg"),
-      ...borders(v("border-hover")),
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1,
+      ...borders(tokens.colorNeutralStroke1Hover),
     },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("pressed"),
-      color: v("fg"),
-      ...borders(v("border-pressed")),
+      backgroundColor: tokens.colorNeutralBackground1Pressed,
+      color: tokens.colorNeutralForeground1,
+      ...borders(tokens.colorNeutralStroke1Pressed),
     },
   },
-  primary: { ...borders("transparent") },
+  primary: { ...borders(tokens.colorTransparentStroke) },
   icon: {
     width: "44px",
     height: "44px",
     minWidth: "44px",
     maxWidth: "44px",
     padding: 0,
-    backgroundColor: "transparent",
-    color: v("fg-muted"),
-    ...borders("transparent"),
+    backgroundColor: tokens.colorTransparentBackground,
+    color: tokens.colorNeutralForeground3,
+    ...borders(tokens.colorTransparentStroke),
     [`&${ICON}`]: { color: "inherit" },
     ":hover": {
-      backgroundColor: v("hover"),
-      color: v("fg"),
-      ...borders("transparent"),
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1,
+      ...borders(tokens.colorTransparentStroke),
     },
     [`:hover${ICON}`]: { color: "inherit" },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("pressed"),
-      color: v("fg"),
-      ...borders("transparent"),
+      backgroundColor: tokens.colorNeutralBackground1Pressed,
+      color: tokens.colorNeutralForeground1,
+      ...borders(tokens.colorTransparentStroke),
     },
     [`:hover:active${ICON},:active:focus-visible${ICON}`]: { color: "inherit" },
   },
   danger: {
-    backgroundColor: v("danger"),
-    color: v("on-danger"),
-    ...borders("transparent"),
-    ":hover": { backgroundColor: v("danger-hover"), color: v("on-danger") },
+    backgroundColor: tokens.colorStatusDangerBackground3,
+    color: tokens.colorNeutralForegroundStaticInverted,
+    ...borders(tokens.colorTransparentStroke),
+    ":hover": {
+      backgroundColor: tokens.colorStatusDangerBackground3Hover,
+      color: tokens.colorNeutralForegroundStaticInverted,
+    },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("danger-pressed"),
-      color: v("on-danger"),
+      backgroundColor: tokens.colorStatusDangerBackground3Pressed,
+      color: tokens.colorNeutralForegroundStaticInverted,
     },
   },
   dangerIcon: {
-    color: v("danger-fg"),
+    color: tokens.colorStatusDangerForeground1,
     ":hover": {
-      backgroundColor: v("danger-bg-hover"),
-      color: v("danger-fg-hover"),
+      backgroundColor: tokens.colorStatusDangerBackground1,
+      color: tokens.colorStatusDangerForeground1,
     },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("danger-bg-pressed"),
-      color: v("danger-fg-hover"),
+      backgroundColor: tokens.colorStatusDangerBackground2,
+      color: tokens.colorStatusDangerForeground1,
     },
   },
   warningIcon: {
-    color: v("warning-fg"),
+    color: tokens.colorStatusWarningForeground1,
     ":hover": {
-      backgroundColor: v("warning-bg-hover"),
-      color: v("warning-fg-hover"),
+      backgroundColor: tokens.colorStatusWarningBackground1,
+      color: tokens.colorStatusWarningForeground1,
     },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("warning-bg-pressed"),
-      color: v("warning-fg-hover"),
+      backgroundColor: tokens.colorStatusWarningBackground2,
+      color: tokens.colorStatusWarningForeground1,
     },
   },
   // Listed again for hover and press, which the other styles set.
   disabledFilled: {
-    backgroundColor: v("bg-disabled"),
-    color: v("fg-disabled"),
-    ...borders("transparent"),
+    backgroundColor: tokens.colorNeutralBackgroundDisabled,
+    color: tokens.colorNeutralForegroundDisabled,
+    ...borders(tokens.colorTransparentStroke),
     ":hover": {
-      backgroundColor: v("bg-disabled"),
-      color: v("fg-disabled"),
-      ...borders("transparent"),
+      backgroundColor: tokens.colorNeutralBackgroundDisabled,
+      color: tokens.colorNeutralForegroundDisabled,
+      ...borders(tokens.colorTransparentStroke),
     },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: v("bg-disabled"),
-      color: v("fg-disabled"),
-      ...borders("transparent"),
+      backgroundColor: tokens.colorNeutralBackgroundDisabled,
+      color: tokens.colorNeutralForegroundDisabled,
+      ...borders(tokens.colorTransparentStroke),
     },
   },
   disabledOutline: {
-    backgroundColor: "transparent",
-    color: v("fg-disabled"),
-    ...borders(v("border-disabled")),
+    backgroundColor: tokens.colorTransparentBackground,
+    color: tokens.colorNeutralForegroundDisabled,
+    ...borders(tokens.colorNeutralStrokeDisabled),
     ":hover": {
-      backgroundColor: "transparent",
-      color: v("fg-disabled"),
-      ...borders(v("border-disabled")),
+      backgroundColor: tokens.colorTransparentBackground,
+      color: tokens.colorNeutralForegroundDisabled,
+      ...borders(tokens.colorNeutralStrokeDisabled),
     },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: "transparent",
-      color: v("fg-disabled"),
-      ...borders(v("border-disabled")),
+      backgroundColor: tokens.colorTransparentBackground,
+      color: tokens.colorNeutralForegroundDisabled,
+      ...borders(tokens.colorNeutralStrokeDisabled),
     },
   },
   disabledIcon: {
-    color: v("fg-disabled"),
-    ":hover": { backgroundColor: "transparent", color: v("fg-disabled") },
+    color: tokens.colorNeutralForegroundDisabled,
+    ":hover": {
+      backgroundColor: tokens.colorTransparentBackground,
+      color: tokens.colorNeutralForegroundDisabled,
+    },
     ":hover:active,:active:focus-visible": {
-      backgroundColor: "transparent",
-      color: v("fg-disabled"),
+      backgroundColor: tokens.colorTransparentBackground,
+      color: tokens.colorNeutralForegroundDisabled,
     },
   },
 });
@@ -179,29 +184,29 @@ function useButtonPlan(state: unknown) {
 const field = {
   minHeight: "40px",
   borderRadius: tokens.borderRadiusMedium,
-  backgroundColor: v("input"),
-  color: v("fg"),
-  ...borders(v("border")),
-  ":hover": borders(v("border-hover")),
-  // Focus shows Fluent's brand line at the bottom, as the plan does, and keeps the border.
-  ":active,:focus-within": borders(v("border")),
-  ":focus-within": borders(v("border")),
-  ":active": borders(v("border")),
+  backgroundColor: tokens.colorNeutralBackground1,
+  color: tokens.colorNeutralForeground1,
+  ...borders(tokens.colorNeutralStroke1),
+  ":hover": borders(tokens.colorNeutralStroke1Hover),
+  // Focus shows Fluent's brand line at the bottom, and keeps the border.
+  ":active,:focus-within": borders(tokens.colorNeutralStroke1),
+  ":focus-within": borders(tokens.colorNeutralStroke1),
+  ":active": borders(tokens.colorNeutralStroke1),
 };
 const disabledField = {
   backgroundColor: "transparent",
-  color: v("fg-disabled"),
-  ...borders(v("border-disabled")),
-  ":hover": borders(v("border-disabled")),
+  color: tokens.colorNeutralForegroundDisabled,
+  ...borders(tokens.colorNeutralStrokeDisabled),
+  ":hover": borders(tokens.colorNeutralStrokeDisabled),
 };
 
 const useFields = makeStyles({
   field,
   invalid: {
-    ...borders(v("invalid")),
-    ":hover": borders(v("invalid")),
-    ":active,:focus-within": borders(v("invalid")),
-    ":focus-within": borders(v("invalid")),
+    ...borders(tokens.colorPaletteRedBorder2),
+    ":hover": borders(tokens.colorPaletteRedBorder2),
+    ":active,:focus-within": borders(tokens.colorPaletteRedBorder2),
+    ":focus-within": borders(tokens.colorPaletteRedBorder2),
   },
   disabled: disabledField,
   // The text's column may shrink below the text, which then ends in an ellipsis.
@@ -259,21 +264,30 @@ function useSelectPlan(state: unknown) {
 
 const useLists = makeStyles({
   list: {
-    padding: "4px",
+    padding: tokens.spacingHorizontalXS,
     borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: v("menu"),
-    border: `1px solid ${v("menu-border")}`,
-    boxShadow: "0 8px 16px rgba(0, 0, 0, 0.35)",
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorTransparentStroke}`,
+    boxShadow: tokens.shadow16,
   },
   item: {
     minHeight: "36px",
-    padding: "0 8px",
+    padding: `0 ${tokens.spacingHorizontalS}`,
     borderRadius: tokens.borderRadiusMedium,
-    color: v("fg"),
-    backgroundColor: "transparent",
-    ":hover": { backgroundColor: v("option-hover"), color: v("fg") },
-    ":active": { backgroundColor: v("option-hover"), color: v("fg") },
-    ":hover:active": { backgroundColor: v("option-hover"), color: v("fg") },
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorTransparentBackground,
+    ":hover": {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1,
+    },
+    ":active": {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1,
+    },
+    ":hover:active": {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1,
+    },
   },
 });
 
@@ -299,7 +313,7 @@ const OFF = ':enabled:not(:checked):not([aria-disabled="true"])';
 const ON = ':enabled:checked:not([aria-disabled="true"])';
 const track = (background: string) => ({
   backgroundColor: background,
-  color: v("thumb"),
+  color: tokens.colorNeutralForegroundInverted,
   ...borders("transparent"),
 });
 
@@ -310,21 +324,25 @@ const useSwitch = makeStyles({
     height: "22px",
     display: "flex",
     alignItems: "center",
-    padding: "0 2px",
-    fontSize: "16px",
+    padding: `0 ${tokens.spacingHorizontalXXS}`,
+    fontSize: tokens.fontSizeBase400,
   },
   input: {
     // 40px less the knob and 3px at each end.
     [`:checked${INDICATOR} > *`]: { transform: "translateX(18px)" },
-    [`${OFF}${INDICATOR}`]: track(v("switch")),
-    [`${OFF}:hover${INDICATOR}`]: track(v("switch-hover")),
-    [`${OFF}:hover:active${INDICATOR}`]: track(v("switch-pressed")),
-    [`${ON}${INDICATOR}`]: track("var(--colorCompoundBrandBackground)"),
+    [`${OFF}${INDICATOR}`]: track(tokens.colorNeutralStrokeAccessible),
+    [`${OFF}:hover${INDICATOR}`]: track(
+      tokens.colorNeutralStrokeAccessibleHover,
+    ),
+    [`${OFF}:hover:active${INDICATOR}`]: track(
+      tokens.colorNeutralStrokeAccessiblePressed,
+    ),
+    [`${ON}${INDICATOR}`]: track(tokens.colorCompoundBrandBackground),
     [`${ON}:hover${INDICATOR}`]: track(
-      "var(--colorCompoundBrandBackgroundHover)",
+      tokens.colorCompoundBrandBackgroundHover,
     ),
     [`${ON}:hover:active${INDICATOR}`]: track(
-      "var(--colorCompoundBrandBackgroundPressed)",
+      tokens.colorCompoundBrandBackgroundPressed,
     ),
   },
 });
@@ -341,9 +359,9 @@ const useCheckbox = makeStyles({
     width: "20px",
     height: "20px",
     borderRadius: tokens.borderRadiusMedium,
-    fontSize: "14px",
+    fontSize: tokens.fontSizeBase300,
   },
-  label: { color: v("fg") },
+  label: { color: tokens.colorNeutralForeground1 },
 });
 
 function useCheckboxPlan(state: unknown) {

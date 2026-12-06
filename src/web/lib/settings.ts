@@ -1,4 +1,5 @@
 import type { Settings } from "../../server/settings.ts";
+import { darkTheme, lightTheme } from "./theme.ts";
 
 export type { Settings };
 export type Theme = Settings["theme"];
@@ -13,9 +14,11 @@ export const prefersDark = () =>
   typeof matchMedia === "function" &&
   matchMedia("(prefers-color-scheme: dark)").matches;
 
-/** Sets the theme on the page, for plan.css and for the browser's own controls and scrollbars. */
+/** Sets the theme on the page outside the app, and for the browser's own controls and scrollbars. */
 export function applyTheme(dark: boolean) {
-  const root = document.documentElement;
-  root.dataset.theme = dark ? "dark" : "light";
-  root.style.colorScheme = dark ? "dark" : "light";
+  const { style } = document.documentElement;
+  style.colorScheme = dark ? "dark" : "light";
+  style.backgroundColor = (
+    dark ? darkTheme : lightTheme
+  ).colorNeutralBackground2;
 }

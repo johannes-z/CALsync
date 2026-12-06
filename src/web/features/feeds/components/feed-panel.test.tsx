@@ -121,4 +121,26 @@ describe("FeedPanel", () => {
       sources: ["work", "family"],
     });
   });
+
+  test("groups the calendars by account", async () => {
+    await show(
+      <FeedPanel
+        feed={null}
+        initial={newFeed("Europe/Vienna")}
+        calendars={calendars}
+        preview={null}
+        onDraft={() => {}}
+        onSave={async () => {}}
+        onNewLink={async () => {}}
+        onDelete={async () => {}}
+      />,
+    );
+    const google = screen.getByRole("group", { name: "me@example.com" });
+    expect(within(google).getAllByRole("checkbox")).toHaveLength(2);
+    expect(
+      within(google).getByRole("checkbox", { name: "Family" }),
+    ).toBeTruthy();
+    const feed = screen.getByRole("group", { name: "Outlook feed" });
+    expect(within(feed).getByRole("checkbox", { name: "Work" })).toBeTruthy();
+  });
 });

@@ -1,39 +1,40 @@
 import { Field, Input, makeStyles, tokens } from "@fluentui/react-components";
 import { useRef } from "react";
 import { useText } from "../hooks/context.ts";
+import type { PreviewEvent } from "../lib/api.ts";
 import { fillTemplate } from "../utils/rule-config.ts";
 
-const PLACEHOLDERS = ["{event_name}", "{calendar_name}"];
+const PLACEHOLDERS = ["{event_name}", "{calendar_name}", "{email}"];
 
 const useStyles = makeStyles({
   hint: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: "6px",
+    gap: tokens.spacingHorizontalSNudge,
     color: tokens.colorNeutralForeground3,
   },
   placeholder: {
     minHeight: "28px",
-    padding: "2px 8px",
-    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     borderRadius: tokens.borderRadiusMedium,
     background: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,
-    fontFamily: "ui-monospace, Consolas, monospace",
-    fontSize: "12px",
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
     cursor: "pointer",
     ":hover": { backgroundColor: tokens.colorNeutralBackground1Hover },
     ":focus-visible": {
-      outline: `2px solid ${tokens.colorStrokeFocus2}`,
-      outlineOffset: "2px",
+      outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: tokens.strokeWidthThick,
     },
   },
   example: {
     display: "flex",
     flexWrap: "wrap",
-    gap: "8px",
-    padding: "8px 12px",
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground3,
     overflowWrap: "anywhere",
@@ -49,7 +50,7 @@ export function NameTemplateField({
 }: {
   value: string;
   onChange: (value: string) => void;
-  example?: { title: string; calendar: string };
+  example?: Pick<PreviewEvent, "title" | "calendar" | "email">;
 }) {
   const styles = useStyles();
   const t = useText();
@@ -93,7 +94,7 @@ export function NameTemplateField({
         {t.rules.placeholdersHint}
         {PLACEHOLDERS.map((placeholder, index) => (
           <span key={placeholder}>
-            {index > 0 && `${t.common.and} `}
+            {index === PLACEHOLDERS.length - 1 && `${t.common.and} `}
             <button
               type="button"
               className={styles.placeholder}
@@ -101,6 +102,7 @@ export function NameTemplateField({
             >
               {placeholder}
             </button>
+            {index < PLACEHOLDERS.length - 2 && ","}
           </span>
         ))}
       </div>
@@ -108,9 +110,7 @@ export function NameTemplateField({
         <div className={styles.example}>
           <span className={styles.from}>{example.title}</span>
           <span aria-label={t.rules.becomes}>→</span>
-          <span className={styles.to}>
-            {fillTemplate(value, example.title, example.calendar)}
-          </span>
+          <span className={styles.to}>{fillTemplate(value, example)}</span>
         </div>
       ) : (
         <div className={`${styles.example} ${styles.from}`}>

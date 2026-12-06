@@ -14,16 +14,16 @@ const useStyles = makeStyles({
   question: {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    padding: "12px 14px",
+    gap: tokens.spacingVerticalS,
+    padding: `${tokens.spacingVerticalM} 14px`,
     borderRadius: tokens.borderRadiusMedium,
-    border: `1px solid ${tokens.colorPaletteRedBorder2}`,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorPaletteRedBorder2}`,
     backgroundColor: tokens.colorPaletteRedBackground1,
   },
   progress: {
     display: "flex",
     alignItems: "center",
-    gap: "8px",
+    gap: tokens.spacingHorizontalS,
     color: tokens.colorNeutralForeground2,
   },
 });

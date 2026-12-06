@@ -29,6 +29,8 @@ export interface Calendar {
   externalId: string;
   name: string;
   writable: number;
+  /** The Google account's address. Empty for feeds, which have none. */
+  email: string;
 }
 
 const accessTokens = new Map<string, { token: string; expires: number }>();

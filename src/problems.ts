@@ -45,6 +45,9 @@ const en = {
   massDeletion:
     "This sync would delete {count} of {total} copies, so it was stopped.",
   rejectedEvents: "Events the destination did not accept: {count}",
+  importInvalid: "The file is not a CALsync export, or it is damaged.",
+  importConflict:
+    "Parts of this export already belong to another user on this server.",
 };
 
 const de: Record<ProblemCode, string> = {
@@ -95,6 +98,9 @@ const de: Record<ProblemCode, string> = {
   massDeletion:
     "Diese Synchronisierung würde {count} von {total} Kopien löschen und wurde daher gestoppt.",
   rejectedEvents: "Vom Ziel nicht angenommene Termine: {count}",
+  importInvalid: "Die Datei ist kein CALsync-Export oder ist beschädigt.",
+  importConflict:
+    "Teile dieses Exports gehören bereits einem anderen Benutzer auf diesem Server.",
 };
 
 export type ProblemCode = keyof typeof en;
