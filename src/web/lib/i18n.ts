@@ -6,7 +6,7 @@ const plural = (n: number, one: string, many: string) =>
 
 const en = {
   common: {
-    app: "Calendar Sync",
+    app: "CALsync",
     calendars: "Calendars",
     back: "Back",
     cancel: "Cancel",
@@ -292,7 +292,7 @@ const pluralDe = plural;
 
 const de: Texts = {
   common: {
-    app: "Calendar Sync",
+    app: "CALsync",
     calendars: "Kalender",
     back: "Zurück",
     cancel: "Abbrechen",

@@ -195,7 +195,7 @@ test.describe("phone", () => {
     await seedWeek(page);
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Calendar Sync" }),
+      page.getByRole("heading", { level: 1, name: "CALsync" }),
     ).toBeVisible();
     await page.mouse.move(0, 0);
     await expect(page).toHaveScreenshot("phone-week.png", {

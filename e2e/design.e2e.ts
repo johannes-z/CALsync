@@ -60,14 +60,14 @@ test("primary buttons", async ({ page }) => {
   await page.goto("/accounts");
   const button = page.getByRole("link", { name: "Connect a Google account" });
   await looks(button, {
-    backgroundColor: hex("#35d0a0"),
-    color: hex("#06251b"),
+    backgroundColor: hex("#b09dff"),
+    color: hex("#2a1a66"),
     // The plan's 10px, as the nearest Fluent token.
     borderTopLeftRadius: "8px",
     minHeight: "44px",
     fontWeight: "600",
   });
-  await hovered(page, button, { backgroundColor: hex("#5bdcb5") });
+  await hovered(page, button, { backgroundColor: hex("#c1b2ff") });
   await looks(page.getByRole("button", { name: "Add feed" }), {
     // Disabled while the form is empty.
     color: hex("#6f747a"),
@@ -135,7 +135,7 @@ test("choice groups", async ({ page }) => {
   });
   await looks(group.getByRole("radio", { name: "Include" }), {
     backgroundColor: hex("#3a3e43"),
-    color: hex("#35d0a0"),
+    color: hex("#b09dff"),
     fontWeight: "600",
     minHeight: "40px",
   });
@@ -152,7 +152,7 @@ test("switches", async ({ page }) => {
   await looks(track, {
     width: "40px",
     height: "22px",
-    backgroundColor: hex("#35d0a0"),
+    backgroundColor: hex("#b09dff"),
   });
 
   // The knob: 16px, centred, 2px from the edge on its side.
@@ -258,7 +258,7 @@ test("checkboxes", async ({ page }) => {
   });
   await page.getByRole("checkbox", { name: /Family/ }).check();
   await page.mouse.move(0, 0);
-  await looks(box, { backgroundColor: hex("#35d0a0") });
+  await looks(box, { backgroundColor: hex("#b09dff") });
 });
 
 test("day headers line up with their columns, also beside the scrollbar", async ({

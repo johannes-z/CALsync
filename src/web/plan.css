@@ -38,6 +38,8 @@
   --cs-menu: #ffffff;
   --cs-menu-border: #d6d9dc;
   --cs-option-hover: #eceef0;
+  /* The logo's orange, in both themes. */
+  --cs-now: #e8661e;
 }
 
 :root[data-theme="dark"] {

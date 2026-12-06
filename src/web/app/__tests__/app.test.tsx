@@ -60,7 +60,7 @@ describe("CalendarPage", () => {
   }
 
   test.each([
-    ["/", "Calendar Sync"],
+    ["/", "CALsync"],
     ["/accounts", "Calendars and accounts"],
     ["/rules/new", "New rule"],
     ["/rules/r1", "Work for the family"],

@@ -206,7 +206,7 @@ test("deleting a rule deletes all its copies", async ({ page }) => {
   await page.getByRole("button", { name: "Delete rule" }).click();
   await page.getByRole("button", { name: "Delete rule and copies" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Calendar Sync" }),
+    page.getByRole("heading", { level: 1, name: "CALsync" }),
   ).toBeVisible();
   await expect.poll(copiesOf("Work copy")).toBe(1);
   await expect(
@@ -242,7 +242,7 @@ test("works on a phone-sized screen", async ({ page }) => {
   await seedWeek(page);
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Calendar Sync" }),
+    page.getByRole("heading", { level: 1, name: "CALsync" }),
   ).toBeVisible();
   await expect(
     calendar(page).getByRole("button", { name: /Pick up bike/ }),

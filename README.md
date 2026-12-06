@@ -1,4 +1,9 @@
-# Calendar Sync
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="CALsync" width="320">
+  </picture>
+</h1>
 
 Self-hosted, one-way calendar sync. It reads Google calendars and ICS feeds, filters their events with rules, and copies them into Google calendars. It can also publish any combination of your calendars as an iCal feed.
 

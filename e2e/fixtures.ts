@@ -105,7 +105,7 @@ export async function signIn(page: Page, email = "me@example.com") {
   await page.goto("/");
   await page.getByRole("link", { name: "Sign in with Test" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Calendar Sync" }),
+    page.getByRole("heading", { level: 1, name: "CALsync" }),
   ).toBeVisible();
 }
 

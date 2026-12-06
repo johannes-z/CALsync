@@ -77,7 +77,7 @@ const useStyles = makeStyles({
     left: 0,
     right: 0,
     height: "2px",
-    backgroundColor: tokens.colorPaletteRedBorderActive,
+    backgroundColor: "var(--cs-now)",
     zIndex: 1,
     pointerEvents: "none",
   },
