@@ -3,6 +3,7 @@ import type { RuleConfig } from "../src/server/rule.ts";
 
 export const event = (changes: Partial<CalendarEvent> = {}): CalendarEvent => ({
   key: "1",
+  uid: "1",
   title: "Dentist",
   description: "",
   location: "",

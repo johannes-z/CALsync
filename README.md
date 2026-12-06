@@ -14,7 +14,7 @@ Self-hosted, one-way calendar sync. It reads Google calendars and ICS feeds, fil
 - Rules that copy events from any number of calendars into a Google calendar, with ordered filters and name placeholders.
 - A web interface that shows your calendars and previews the effect of a rule or feed while you edit it.
 - iCal feeds that combine connected calendars behind a private link.
-- Safe by design: copies are marked and never used as a source, only the app's own copies are changed or deleted, and large deletions wait for confirmation.
+- Safe by design: copies are marked and recognized by their UID, so they are never used as a source, not even when they come back through an iCal feed. Only the app's own copies are changed or deleted, and large deletions wait for confirmation.
 - No event content is stored. The database holds only hashes, IDs and encrypted credentials.
 - Sign-in through any OpenID Connect provider. Multiple users, nothing shared between them.
 - English and German, light and dark theme.

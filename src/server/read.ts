@@ -28,7 +28,23 @@ export function connections({ db }: Services, open: Connect) {
   const setProblem = db.query(
     "UPDATE accounts SET problem = $problem WHERE id = $id",
   );
+  const isOwnCopy = db.query<{ found: 1 }, { accountId: string; uid: string }>(`
+    SELECT 1 AS found FROM copies
+    JOIN rules ON rules.id = copies.rule_id
+    JOIN accounts ON accounts.user_id = rules.user_id
+    WHERE accounts.id = $accountId AND copies.uid = $uid AND copies.hash != ''`);
   return {
+    /** Leaves out the user's copies, also those that come back through a feed without their mark. */
+    events(calendarId: string, from: Date, to: Date) {
+      return this.use(calendarId, async (connection, calendar) =>
+        (await connection.events(calendar.externalId, from, to))
+          .filter(
+            ({ uid }) => !isOwnCopy.get({ accountId: calendar.accountId, uid }),
+          )
+          .map((event) => ({ event, calendar })),
+      );
+    },
+
     async use<T>(
       calendarId: string,
       action: (connection: Connection, calendar: Calendar) => Promise<T>,
@@ -71,13 +87,7 @@ export async function readSources(
   to: Date,
 ) {
   const lists = await Promise.all(
-    sources.map((id) =>
-      accounts.use(id, async (connection, calendar) =>
-        (await connection.events(calendar.externalId, from, to)).map(
-          (event) => ({ event, calendar }),
-        ),
-      ),
-    ),
+    sources.map((id) => accounts.events(id, from, to)),
   );
   return lists.flat();
 }

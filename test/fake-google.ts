@@ -2,6 +2,7 @@
 
 interface StoredEvent {
   id: string;
+  iCalUID: string;
   status: string;
   summary?: string;
   start: { date?: string; dateTime?: string };
@@ -9,6 +10,8 @@ interface StoredEvent {
   extendedProperties?: { private?: Record<string, string> };
   [key: string]: unknown;
 }
+
+const uid = (id: string) => `${id}@google.com`;
 
 export async function startFakeGoogle(port = 0) {
   const keys = await crypto.subtle.generateKey(
@@ -201,7 +204,7 @@ export async function startFakeGoogle(port = 0) {
           return new Response(null, { status: 409 });
         if (body.summary === "REJECT")
           return new Response(null, { status: 400 });
-        events.set(id, { ...body, id, status: "confirmed" });
+        events.set(id, { ...body, id, iCalUID: uid(id), status: "confirmed" });
         response = Response.json(events.get(id));
       }
       return state.loseAnswer?.(request.method) ?? response;
@@ -223,6 +226,7 @@ export async function startFakeGoogle(port = 0) {
       });
       calendars.get(calendar)?.set(id, {
         id,
+        iCalUID: uid(id),
         status: "confirmed",
         summary: id,
         start: at(hours),

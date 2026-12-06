@@ -4,6 +4,8 @@ import { describe, type Problem, type ProblemCode } from "../problems.ts";
 export interface CalendarEvent {
   /** Stable within its calendar, also when the occurrence is moved. */
   key: string;
+  /** The iCalendar UID, which copies made by other tools or exports may keep. Generated where a feed has none. */
+  uid: string;
   title: string;
   description: string;
   location: string;
@@ -49,20 +51,20 @@ export interface Connection {
 }
 
 export interface Writer {
-  /** Returns false if the ID was already used. */
+  /** Returns the UID the provider gave the event, or null if the ID was already used. */
   create(
     calendarId: string,
     eventId: string,
     ruleId: string,
     copy: EventCopy,
-  ): Promise<boolean>;
-  /** Returns false, without touching anything, if the event is gone or is not this rule's copy. */
+  ): Promise<string | null>;
+  /** Returns the event's UID, or null, without touching anything, if the event is gone or is not this rule's copy. */
   update(
     calendarId: string,
     eventId: string,
     ruleId: string,
     copy: EventCopy,
-  ): Promise<boolean>;
+  ): Promise<string | null>;
   /** Does nothing if the event is gone or is not this rule's copy. */
   remove(calendarId: string, eventId: string, ruleId: string): Promise<void>;
 }

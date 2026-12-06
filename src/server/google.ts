@@ -21,6 +21,7 @@ const Person = T.Object({
 });
 const GoogleEvent = T.Object({
   id: T.String(),
+  iCalUID: T.String(),
   status: T.String(),
   eventType: T.Optional(T.String()),
   summary: T.Optional(T.String()),
@@ -188,16 +189,14 @@ export function connectGoogle({
           `${eventsPath(calendarId)}?sendUpdates=none`,
           body,
         );
-        if (response.status === 409) return false;
-        if (!response.ok) throw failure(response.status);
-        return true;
+        if (response.status === 409) return null;
+        return (await parse(GoogleEvent, response)).iCalUID;
       },
       async update(calendarId, eventId, ruleId, copy) {
-        if (!(await owns(calendarId, eventId, ruleId))) return false;
+        if (!(await owns(calendarId, eventId, ruleId))) return null;
         const path = `${eventsPath(calendarId)}/${eventId}?sendUpdates=none`;
         const response = await request("PUT", path, toBody(copy, ruleId));
-        if (!response.ok) throw failure(response.status);
-        return true;
+        return (await parse(GoogleEvent, response)).iCalUID;
       },
       async remove(calendarId, eventId, ruleId) {
         if (!(await owns(calendarId, eventId, ruleId))) return;
@@ -264,6 +263,7 @@ function toEvent(item: Static<typeof GoogleEvent>): CalendarEvent {
   )?.responseStatus;
   return {
     key: item.id,
+    uid: item.iCalUID,
     title: item.summary ?? "",
     description: item.description ?? "",
     location: item.location ?? "",

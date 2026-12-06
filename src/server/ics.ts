@@ -4,6 +4,7 @@ import { lookup } from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
+import { sha256 } from "./crypto.ts";
 import { type CalendarEvent, type Connection, SyncError } from "./event.ts";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -175,7 +176,7 @@ export function parseFeed(text: string, from: Date, to: Date): CalendarEvent[] {
     { master?: ICAL.Component; exceptions: ICAL.Component[] }
   >();
   for (const component of calendar.getAllSubcomponents("vevent")) {
-    const uid = String(component.getFirstPropertyValue("uid"));
+    const uid = uidOf(component);
     const entry = series.get(uid) ?? { exceptions: [] };
     if (component.hasProperty("recurrence-id"))
       entry.exceptions.push(component);
@@ -241,6 +242,16 @@ export function parseFeed(text: string, from: Date, to: Date): CalendarEvent[] {
   return events;
 }
 
+/** Without a UID, from what stays the same between downloads, unlike DTSTAMP, so the event is not copied anew each time. */
+function uidOf(component: ICAL.Component) {
+  const text = (name: string) =>
+    String(component.getFirstProperty(name)?.toICALString() ?? "");
+  return (
+    String(component.getFirstPropertyValue("uid") ?? "") ||
+    sha256(["summary", "dtstart", "dtend", "rrule"].map(text).join("\n"))
+  );
+}
+
 function recurrenceId(component: ICAL.Component) {
   const value = component.getFirstPropertyValue("recurrence-id");
   if (!(value instanceof ICAL.Time))
@@ -287,6 +298,7 @@ function toEvent(
   const busy = text("x-microsoft-cdo-busystatus").toUpperCase();
   return {
     key: id ? `${uid}/${occurrenceId(id)}` : uid,
+    uid,
     title: text("summary"),
     description: text("description"),
     location: text("location"),

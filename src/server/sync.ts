@@ -355,13 +355,14 @@ export class Synchronizer {
     existing: CopyRow | undefined,
   ) {
     const { calendarId, sourceId, sourceKey, copy, hash } = target;
-    const save = (eventId: string, savedHash: string) =>
+    const save = (eventId: string, savedHash: string, uid: string) =>
       this.services.db
         .query(
           `
-          INSERT INTO copies (rule_id, calendar_id, source_id, source_key, event_id, hash, ends_at)
-          VALUES ($ruleId, $calendarId, $sourceId, $sourceKey, $eventId, $hash, $endsAt)
-          ON CONFLICT DO UPDATE SET event_id = excluded.event_id, hash = excluded.hash, ends_at = excluded.ends_at`,
+          INSERT INTO copies (rule_id, calendar_id, source_id, source_key, event_id, hash, ends_at, uid)
+          VALUES ($ruleId, $calendarId, $sourceId, $sourceKey, $eventId, $hash, $endsAt, $uid)
+          ON CONFLICT DO UPDATE SET event_id = excluded.event_id, hash = excluded.hash, ends_at = excluded.ends_at,
+            uid = excluded.uid`,
         )
         .run({
           ruleId,
@@ -371,15 +372,16 @@ export class Synchronizer {
           eventId,
           hash: savedHash,
           endsAt: endsAt(copy),
+          uid,
         });
 
     return accounts.use(calendarId, async ({ writer }, { externalId }) => {
       if (!writer) throw new SyncError("failed", "calendarReadOnly");
-      if (
+      const kept =
         existing &&
-        (await writer.update(externalId, existing.eventId, ruleId, copy))
-      ) {
-        save(existing.eventId, hash);
+        (await writer.update(externalId, existing.eventId, ruleId, copy));
+      if (existing && kept) {
+        save(existing.eventId, hash, kept);
         return false;
       }
       // The ID depends only on rule and source event, so a repeated attempt finds the first copy.
@@ -387,13 +389,15 @@ export class Synchronizer {
         const eventId = sha256(
           `${ruleId} ${calendarId} ${sourceKey} ${attempt}`,
         );
-        save(eventId, "");
-        if (await writer.create(externalId, eventId, ruleId, copy)) {
-          save(eventId, hash);
+        save(eventId, "", "");
+        const created = await writer.create(externalId, eventId, ruleId, copy);
+        if (created) {
+          save(eventId, hash, created);
           return true;
         }
-        if (await writer.update(externalId, eventId, ruleId, copy)) {
-          save(eventId, hash);
+        const updated = await writer.update(externalId, eventId, ruleId, copy);
+        if (updated) {
+          save(eventId, hash, updated);
           return false;
         }
         // The ID belongs to a copy that was deleted earlier. Providers never free IDs.

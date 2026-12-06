@@ -83,6 +83,12 @@ const migrations = [
   `,
   // Settings follow the account to every device.
   `ALTER TABLE users ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'`,
+  // The UID a copy has in exports of its calendar, which drop the mark. Google uses the event ID with its domain.
+  `
+  ALTER TABLE copies ADD COLUMN uid TEXT NOT NULL DEFAULT '';
+  UPDATE copies SET uid = event_id || '@google.com';
+  CREATE INDEX copies_by_uid ON copies (uid);
+  `,
 ];
 
 export function openDatabase(path: string): Database {

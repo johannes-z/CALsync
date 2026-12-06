@@ -49,6 +49,7 @@ const Export = t.Object({
           sourceId: t.String(),
           sourceKey: t.String(),
           eventId: t.String(),
+          uid: t.String(),
           hash: t.String(),
           endsAt: t.Integer(),
         }),
@@ -124,7 +125,7 @@ export function transferRoutes(services: Services, synchronizer: Synchronizer) {
     >(
       `
       SELECT calendar_id AS calendarId, source_id AS sourceId, source_key AS sourceKey,
-        event_id AS eventId, hash, ends_at AS endsAt
+        event_id AS eventId, uid, hash, ends_at AS endsAt
       FROM copies WHERE rule_id = $ruleId`,
     );
     const user = db
@@ -219,8 +220,8 @@ export function transferRoutes(services: Services, synchronizer: Synchronizer) {
       INSERT INTO rules (id, user_id, config, next_run_at, cleanup)
       VALUES ($id, $userId, $config, 0, $cleanup)`);
     const insertCopy = db.query(`
-      INSERT INTO copies (rule_id, calendar_id, source_id, source_key, event_id, hash, ends_at)
-      VALUES ($ruleId, $calendarId, $sourceId, $sourceKey, $eventId, $hash, $endsAt)`);
+      INSERT INTO copies (rule_id, calendar_id, source_id, source_key, event_id, uid, hash, ends_at)
+      VALUES ($ruleId, $calendarId, $sourceId, $sourceKey, $eventId, $uid, $hash, $endsAt)`);
     const insertFeed = db.query(`
       INSERT INTO feeds (id, user_id, config, token, token_hash)
       VALUES ($id, $userId, $config, $token, $hash)`);

@@ -7,6 +7,7 @@ import {
   test,
 } from "bun:test";
 import type { Services } from "../src/server/accounts.ts";
+import type { Connection } from "../src/server/event.ts";
 import { loadConfig } from "../src/server/config.ts";
 import { Vault } from "../src/server/crypto.ts";
 import { openDatabase } from "../src/server/db.ts";
@@ -14,11 +15,13 @@ import { connectGoogle } from "../src/server/google.ts";
 import type { RuleConfig } from "../src/server/rule.ts";
 import { Synchronizer } from "../src/server/sync.ts";
 import { type FakeGoogle, startFakeGoogle } from "./fake-google.ts";
-import { rule, testConfig } from "./helpers.ts";
+import { event, rule, testConfig } from "./helpers.ts";
 
 let google: FakeGoogle;
 let services: Services;
 let synchronizer: Synchronizer;
+const openGoogle = async () =>
+  connectGoogle({ api: google.url, token: async () => "token", retryDelay: 1 });
 
 const log = console.log;
 beforeAll(() => void (console.log = () => {}));
@@ -36,13 +39,7 @@ beforeEach(async () => {
     INSERT INTO calendars VALUES ('destination', 'account', 'work', 'Work', NULL, 1);
   `);
   saveRule(rule());
-  synchronizer = new Synchronizer(services, async () =>
-    connectGoogle({
-      api: google.url,
-      token: async () => "token",
-      retryDelay: 1,
-    }),
-  );
+  synchronizer = new Synchronizer(services, openGoogle);
 });
 afterEach(() => google.stop());
 
@@ -171,6 +168,37 @@ test("copies are never copied again, so opposite rules cannot loop", async () =>
   expect((await synchronizer.sync("back")).created).toBe(1);
   expect((await synchronizer.sync("rule")).created).toBe(0);
   expect(google.live("primary")).toHaveLength(3);
+});
+
+test("copies that come back through an export without their mark are not copied again", async () => {
+  // Like Google's iCal address of the destination: copies keep their UID, but lose the mark.
+  const exportOfWork: Connection = {
+    calendars: async () => [],
+    events: async () =>
+      google.live("work").map(({ iCalUID, start, end }) =>
+        event({
+          key: iCalUID,
+          uid: iCalUID,
+          start: new Date(start.dateTime ?? "").toISOString(),
+          end: new Date(end.dateTime ?? "").toISOString(),
+        }),
+      ),
+  };
+  synchronizer = new Synchronizer(services, async (account) =>
+    account.provider === "ics" ? exportOfWork : openGoogle(),
+  );
+  services.db.run(`
+    INSERT INTO accounts VALUES ('export', 'user', 'ics', 'export', 'Work export', '', NULL);
+    INSERT INTO calendars VALUES ('exported', 'export', 'feed', 'Work export', NULL, 0);
+    INSERT INTO rules VALUES ('back', 'user', '${JSON.stringify(rule({ sources: ["exported"], destinations: ["source"] }))}', 0, 0, NULL);
+  `);
+  google.add("primary", "a", {});
+  google.add("work", "own", {});
+  await synchronizer.sync("rule");
+  expect((await synchronizer.sync("back")).created).toBe(1);
+  expect((await synchronizer.sync("rule")).created).toBe(0);
+  expect((await synchronizer.sync("back")).created).toBe(0);
+  expect(google.live("primary")).toHaveLength(2);
 });
 
 test("a copy the user deleted returns only after its source changes", async () => {

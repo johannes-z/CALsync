@@ -76,6 +76,15 @@ describe("parseFeed", () => {
     ).toHaveLength(2);
   });
 
+  test("events without a UID get their own, also when downloaded again", () => {
+    const plain = (title: string, stamp: string) =>
+      `SUMMARY:${title}\nDTSTAMP:${stamp}\nDTSTART:20261105T100000Z\nDTEND:20261105T110000Z`;
+    const keys = (stamp: string) =>
+      parse(feed(plain("A", stamp), plain("B", stamp))).map(({ key }) => key);
+    expect(new Set(keys("20261101T000000Z")).size).toBe(2);
+    expect(keys("20261102T000000Z")).toEqual(keys("20261101T000000Z"));
+  });
+
   test("all-day events are dates, also when Outlook writes midnights", () => {
     const dates =
       "UID:b\nDTSTART;VALUE=DATE:20261105\nDTEND;VALUE=DATE:20261106";
