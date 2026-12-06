@@ -1,7 +1,7 @@
 import type { TLiteral, TUnion } from "@sinclair/typebox";
 import { t, type Static } from "elysia";
-import { RE2JS } from "re2js";
 import type { Problem } from "../problems.ts";
+import { compileRegex } from "../regex.ts";
 
 /** One schema member per value, so that clients such as Eden see each literal. */
 const literals = <const T extends string[]>(...values: T) =>
@@ -114,15 +114,21 @@ export const RuleConfig = t.Object({
   }),
 });
 
+/** Copies still to be deleted: those of removed calendars, all, or all and then the rule itself. */
+export const Cleanup = literals("removed", "copies", "rule");
+
 export type RuleConfig = Static<typeof RuleConfig>;
+export type Cleanup = Static<typeof Cleanup>;
 export type FeedConfig = Static<typeof FeedConfig>;
 export type Filter = Static<typeof Filter>;
 export type Condition = Filter["conditions"][number];
 export type TextCondition = Static<typeof TextCondition>;
 
-/** RE2 runs in linear time, so a user's pattern cannot block the server. */
-export const compileRegex = (pattern: string) =>
-  RE2JS.compile(pattern, RE2JS.CASE_INSENSITIVE);
+/** Every calendar a rule or feed reads or writes. */
+export const calendarsUsedBy = (config: FeedConfig | RuleConfig) => [
+  ...config.sources,
+  ...("destinations" in config ? config.destinations : []),
+];
 
 /** Finds problems the schema cannot express. */
 export function configProblem(config: FeedConfig | RuleConfig): Problem | null {

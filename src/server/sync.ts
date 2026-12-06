@@ -1,5 +1,6 @@
 import type { Problem } from "../problems.ts";
-import { connect, type Services } from "./accounts.ts";
+import type { Services } from "./accounts.ts";
+import { type Connect, connections, readSources } from "./connections.ts";
 import { sha256 } from "./crypto.ts";
 import {
   type CalendarEvent,
@@ -8,16 +9,8 @@ import {
   SyncError,
 } from "./event.ts";
 import { compileFilters, toCopy } from "./filter.ts";
-import {
-  type Connect,
-  connections,
-  currentSecond,
-  DAYS_BACK,
-  daysFrom,
-  readSources,
-  sourceKeyOf,
-} from "./read.ts";
-import type { RuleConfig } from "./rule.ts";
+import { currentSecond, DAYS_BACK, daysFrom, sourceKeyOf } from "./read.ts";
+import type { Cleanup, RuleConfig } from "./rule.ts";
 import { eventCache } from "./cache.ts";
 
 const MAX_COPIES = 5000;
@@ -77,8 +70,6 @@ export function isMassDeletion(deletes: number, total: number) {
   return deletes >= 5 && deletes > total / 2;
 }
 
-type Cleanup = "removed" | "copies" | "rule";
-
 const isRemoved = (config: RuleConfig) => (copy: CopyRow) =>
   !config.sources.includes(copy.sourceId) ||
   !config.destinations.includes(copy.calendarId);
@@ -98,7 +89,7 @@ export class Synchronizer {
 
   constructor(
     private readonly services: Services,
-    private readonly open: Connect = (account) => connect(services, account),
+    private readonly open?: Connect,
   ) {
     // Runs cut off by a restart. The next run picks up where they stopped.
     services.db
@@ -126,7 +117,7 @@ export class Synchronizer {
   }
 
   /** Works in the background, as deleting every copy can take minutes. */
-  startCleanup(ruleId: string, cleanup: "copies" | "rule"): void {
+  startCleanup(ruleId: string, cleanup: Exclude<Cleanup, "removed">): void {
     this.services.db
       .query(
         `

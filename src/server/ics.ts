@@ -135,6 +135,8 @@ export async function fetchFeed(
   return fetchFeed(result.redirect, allowPrivate, redirects - 1);
 }
 
+export type ParseReply = { events: CalendarEvent[] } | { problem: Problem };
+
 // A stoppable worker, as impossible recurrences such as every 30 February make ical.js loop forever.
 export async function parseIsolated(
   text: string,
@@ -147,8 +149,8 @@ export async function parseIsolated(
   const fail = (code: ProblemCode, params?: Problem["params"]) =>
     reject(new SyncError("failed", code, params));
   const timer = setTimeout(() => fail("feedSlow"), timeout);
-  worker.onmessage = ({ data }) =>
-    data.events
+  worker.onmessage = ({ data }: MessageEvent<ParseReply>) =>
+    "events" in data
       ? resolve(data.events)
       : fail(data.problem.code, data.problem.params);
   worker.onerror = () => fail("feedUnreadable");

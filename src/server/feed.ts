@@ -1,12 +1,12 @@
-import { Elysia, t } from "elysia";
+import { Elysia } from "elysia";
 import ICAL from "ical.js";
 import type { Services } from "./accounts.ts";
-import { findUser, isAllowed } from "./auth.ts";
+import { isAllowed, signedIn } from "./auth.ts";
 import { problemBody } from "../problems.ts";
 import { sha256 } from "./crypto.ts";
 import { SyncError } from "./event.ts";
 import { FeedConfig } from "./rule.ts";
-import { DAYS_BACK, preview, readEvents } from "./read.ts";
+import { DAYS_BACK, preview, readEvents, sourceKeyOf } from "./read.ts";
 
 const RANGE = { back: DAYS_BACK, ahead: 365 };
 const CACHE_MS = 5 * 60_000;
@@ -40,8 +40,7 @@ async function renderFeed(services: Services, config: FeedConfig) {
         : ICAL.Time.fromJSDate(new Date(value), true);
     const item = new ICAL.Component("vevent");
     // Hashed, as original IDs can contain addresses.
-    const uid = sha256(`${entry.calendar.id} ${event.key}`);
-    item.updatePropertyWithValue("uid", uid);
+    item.updatePropertyWithValue("uid", sourceKeyOf(entry.calendar.id, event));
     item.updatePropertyWithValue("dtstamp", stamp);
     item.updatePropertyWithValue("dtstart", time(event.start));
     item.updatePropertyWithValue("dtend", time(event.end));
@@ -89,7 +88,6 @@ export const publicFeedRoute = (services: Services) =>
     }
   });
 
-/** Must be used behind the sign-in check. */
 export function feedRoutes(
   services: Services,
   check: (userId: string, config: FeedConfig) => void,
@@ -109,10 +107,7 @@ export function feedRoutes(
 
   return (
     new Elysia({ prefix: "/feeds" })
-      .resolve(({ cookie, status }) => {
-        const user = findUser(services, cookie.session?.value);
-        return user ? { user } : status(401, problemBody("signIn"));
-      })
+      .use(signedIn(services))
       .get("/", ({ user }) =>
         Promise.all(
           db
@@ -173,17 +168,14 @@ export function feedRoutes(
         { body: FeedConfig },
       )
       /** Replaces the link, so that everyone who has the old one loses access. */
-      .post(
-        "/:id/new-link",
-        async ({ user, params }) =>
-          found(
-            db
-              .query(
-                "UPDATE feeds SET token = $token, token_hash = $hash WHERE id = $id AND user_id = $userId",
-              )
-              .run({ id: params.id, userId: user.id, ...(await newToken()) }),
-          ),
-        { params: t.Object({ id: t.String() }) },
+      .post("/:id/new-link", async ({ user, params }) =>
+        found(
+          db
+            .query(
+              "UPDATE feeds SET token = $token, token_hash = $hash WHERE id = $id AND user_id = $userId",
+            )
+            .run({ id: params.id, userId: user.id, ...(await newToken()) }),
+        ),
       )
       .delete("/:id", ({ user, params }) => {
         cache.delete(params.id);

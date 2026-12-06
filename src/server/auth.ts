@@ -1,11 +1,7 @@
 import { Elysia } from "elysia";
 import * as oidc from "openid-client";
-import {
-  type Account,
-  forgetAccessToken,
-  refreshCalendars,
-  type Services,
-} from "./accounts.ts";
+import { type Account, refreshCalendars, type Services } from "./accounts.ts";
+import { forgetAccessToken } from "./connections.ts";
 import { problemBody } from "../problems.ts";
 import { errorType } from "./event.ts";
 import { sha256 } from "./crypto.ts";
@@ -59,6 +55,13 @@ export function findUser(services: Services, token: unknown): User | null {
   // Checked on every request, so removing someone from the allowlist takes effect at once.
   return user && isAllowed(services, user) ? user : null;
 }
+
+/** Gives the routes of the instance that uses it the signed-in `user`, or answers 401. */
+export const signedIn = (services: Services) =>
+  new Elysia().resolve({ as: "scoped" }, ({ cookie, status }) => {
+    const user = findUser(services, cookie.session?.value);
+    return user ? { user } : status(401, problemBody("signIn"));
+  });
 
 /** Provider errors carry a code and a description, never tokens, so they are safe to log. */
 function logLoginError(step: string, error: unknown) {

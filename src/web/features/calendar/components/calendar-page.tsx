@@ -15,7 +15,13 @@ import {
 } from "../../../stores/calendars.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import { GOOGLE_COLORS } from "../../../utils/colors.ts";
-import { type View, visibleRange } from "../../../utils/dates.ts";
+import {
+  endOf,
+  startOf,
+  type Timed,
+  type View,
+  visibleRange,
+} from "../../../utils/dates.ts";
 import { EventDetails } from "./event-details.tsx";
 import { MonthView } from "./month-view.tsx";
 import { fromPreview, fromView } from "../utils/shown.ts";
@@ -81,11 +87,16 @@ const useStyles = makeStyles({
 const HIDDEN_KEY = "hiddenCalendars";
 function useHidden() {
   const [hidden, setHidden] = useState<string[]>(() => {
+    let stored: unknown;
     try {
-      return JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]");
+      stored = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]");
     } catch {
+      // Damaged storage shows every calendar again.
       return [];
     }
+    return Array.isArray(stored)
+      ? stored.filter((id): id is string => typeof id === "string")
+      : [];
   });
   const toggle = (id: string) =>
     setHidden((ids) => {
@@ -131,15 +142,7 @@ export function CalendarPage({ children }: { children: ReactNode }) {
     calendars.find((calendar) => calendar.name === name)?.color ??
     GOOGLE_COLORS[0];
 
-  const inRange = (event: { start: string; end: string; allDay: boolean }) => {
-    const start = event.allDay
-      ? new Date(`${event.start}T00:00`)
-      : new Date(event.start);
-    const end = event.allDay
-      ? new Date(`${event.end}T00:00`)
-      : new Date(event.end);
-    return start < to && end > from;
-  };
+  const inRange = (event: Timed) => startOf(event) < to && endOf(event) > from;
   const shown = preview
     ? fromPreview(preview.events, colorByName, t)
     : fromView(events.data?.events ?? [], colorOf).filter(

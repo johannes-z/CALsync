@@ -1,5 +1,5 @@
 // The server's schema has the final say; these checks only guide the user.
-import { RE2JS } from "re2js";
+import { compileRegex } from "../../regex.ts";
 import type {
   Condition,
   FeedConfig,
@@ -7,7 +7,6 @@ import type {
   RuleConfig,
 } from "../../server/rule.ts";
 import { hasText, type Texts } from "../lib/i18n.ts";
-import type { PreviewEvent } from "../lib/api.ts";
 
 export type { Condition, FeedConfig, Filter, RuleConfig };
 export type Field = Condition["field"];
@@ -83,10 +82,9 @@ export function defaultCondition(field: Field): Condition {
   }
 }
 
-/** Checks a pattern with the same engine and options as the server. */
 export function isValidRegex(pattern: string): boolean {
   try {
-    RE2JS.compile(pattern, RE2JS.CASE_INSENSITIVE);
+    compileRegex(pattern);
     return true;
   } catch {
     return false;
@@ -103,6 +101,13 @@ const conditionComplete = (condition: Condition) => {
   return condition.value.trim() !== "";
 };
 
+const filtersComplete = (filters: Filter[]) =>
+  filters.every(
+    (filter) =>
+      filter.conditions.length > 0 &&
+      filter.conditions.every(conditionComplete),
+  );
+
 export function incomplete(config: RuleConfig | FeedConfig): boolean {
   return (
     // A rule needs no name. A feed does, as calendar apps show it.
@@ -110,11 +115,7 @@ export function incomplete(config: RuleConfig | FeedConfig): boolean {
     !config.appearance.title.trim() ||
     config.sources.length === 0 ||
     ("destinations" in config && config.destinations.length === 0) ||
-    config.filters.some(
-      (filter) =>
-        filter.conditions.length === 0 ||
-        !filter.conditions.every(conditionComplete),
-    )
+    !filtersComplete(config.filters)
   );
 }
 
@@ -204,35 +205,12 @@ export function duplicateFilter(filters: Filter[], index: number): Filter[] {
   );
 }
 
-/** Fills in the placeholders of an event name, as the server does. */
-export function fillTemplate(
-  template: string,
-  event: Pick<PreviewEvent, "title" | "calendar" | "email">,
-) {
-  const values: Record<string, string> = {
-    event_name: event.title,
-    calendar_name: event.calendar,
-    email: event.email,
-  };
-  return template.replace(
-    /\{(event_name|calendar_name|email)\}/g,
-    (_, name) => values[name] ?? "",
-  );
-}
-
 /** Null while the draft lacks calendars or has unfinished filters. */
 export function previewable<T extends RuleConfig | FeedConfig>(
   draft: T,
   writable: string[],
 ): T | null {
-  if (draft.sources.length === 0) return null;
-  if (
-    draft.filters.some(
-      (filter) =>
-        filter.conditions.length === 0 ||
-        !filter.conditions.every(conditionComplete),
-    )
-  )
+  if (draft.sources.length === 0 || !filtersComplete(draft.filters))
     return null;
   const preview = {
     ...draft,

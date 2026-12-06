@@ -1,6 +1,12 @@
 import type { CalendarEvent } from "../src/server/event.ts";
 import type { RuleConfig } from "../src/server/rule.ts";
 
+/** Narrows away a missing value, failing the test when it is missing. */
+export function present<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Missing value");
+  return value;
+}
+
 export const event = (changes: Partial<CalendarEvent> = {}): CalendarEvent => ({
   key: "1",
   uid: "1",

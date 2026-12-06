@@ -600,6 +600,9 @@ const de: Texts = {
 
 export const texts: Record<Language, Texts> = { en, de };
 
+export const localeOf = (language: Language) =>
+  language === "de" ? "de-AT" : "en-GB";
+
 export function browserLanguage(languages: readonly string[]): Language {
   for (const tag of languages) {
     const base = tag.toLowerCase().split("-")[0];

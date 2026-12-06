@@ -1,8 +1,8 @@
 // Kept in memory only, as event content is never written to the database.
 import type { Problem } from "../problems.ts";
-import { connect, type Services } from "./accounts.ts";
+import type { Services } from "./accounts.ts";
+import { connections, readSources } from "./connections.ts";
 import { type CalendarEvent, SyncError } from "./event.ts";
-import { connections, readSources } from "./read.ts";
 
 const DAY = 86_400_000;
 /** From before the oldest past a rule copies to after the furthest future it can. */
@@ -42,9 +42,7 @@ function createCache(services: Services) {
     const now = Date.now();
     const from = new Date(now - WINDOW.back * DAY);
     const to = new Date(now + WINDOW.ahead * DAY);
-    const accounts = connections(services, (account) =>
-      connect(services, account),
-    );
+    const accounts = connections(services);
     const reading = readSources(accounts, [calendarId], from, to)
       .then((read) => {
         entries.set(calendarId, {
@@ -101,9 +99,7 @@ function createCache(services: Services) {
           complete: entry.readAt > 0,
         };
       }
-      const accounts = connections(services, (account) =>
-        connect(services, account),
-      );
+      const accounts = connections(services);
       try {
         const read = await readSources(accounts, [calendarId], from, to);
         return {

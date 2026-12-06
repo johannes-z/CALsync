@@ -1,12 +1,9 @@
 import type { Database } from "bun:sqlite";
-import * as oidc from "openid-client";
 import type { Config } from "./config.ts";
 import type { Vault } from "./crypto.ts";
-import { type Connection, SyncError } from "./event.ts";
-import { connectGoogle } from "./google.ts";
-import { connectFeed } from "./ics.ts";
 import { eventCache } from "./cache.ts";
-import { discover } from "./oidc.ts";
+import { connect } from "./connections.ts";
+import { calendarsUsedBy, type FeedConfig, type RuleConfig } from "./rule.ts";
 
 export interface Services {
   db: Database;
@@ -31,53 +28,6 @@ export interface Calendar {
   writable: number;
   /** The Google account's address. Empty for feeds, which have none. */
   email: string;
-}
-
-const accessTokens = new Map<string, { token: string; expires: number }>();
-
-/** Must be called when an account's credentials change. */
-export const forgetAccessToken = (accountId: string) =>
-  accessTokens.delete(accountId);
-
-export async function connect(
-  { vault, config }: Pick<Services, "vault" | "config">,
-  account: Account,
-): Promise<Connection> {
-  const secret = await vault.open(account.credentials);
-  if (account.provider === "ics")
-    return connectFeed(secret, account.name, config.allowPrivateFeeds);
-  return connectGoogle({
-    api: config.google.api,
-    token: async (renew) => {
-      const cached = accessTokens.get(account.id);
-      if (!renew && cached && cached.expires > Date.now()) return cached.token;
-      const fresh = await refreshGoogle(config, secret);
-      accessTokens.set(account.id, fresh);
-      return fresh.token;
-    },
-  });
-}
-
-async function refreshGoogle(config: Config, refreshToken: string) {
-  try {
-    const tokens = await oidc.refreshTokenGrant(
-      await discover(config.google),
-      refreshToken,
-    );
-    const lifetime = (tokens.expires_in ?? 3600) - 60;
-    return {
-      token: tokens.access_token,
-      expires: Date.now() + lifetime * 1000,
-    };
-  } catch (error) {
-    if (
-      error instanceof oidc.ResponseBodyError &&
-      error.error === "invalid_grant"
-    ) {
-      throw new SyncError("reauth", "googleLogin");
-    }
-    throw new SyncError("failed", "googleSignIn");
-  }
 }
 
 /** A vanished calendar is kept while a rule, feed or recorded copy uses it, for cleaning up. */
@@ -111,19 +61,8 @@ export async function refreshCalendars(
         SELECT config FROM feeds WHERE user_id = (SELECT user_id FROM accounts WHERE id = $id)`,
       )
       .all({ id: account.id })
-      .map(
-        (row) =>
-          JSON.parse(row.config) as {
-            sources: string[];
-            destinations?: string[];
-          },
-      );
-    const used = new Set(
-      configs.flatMap((config) => [
-        ...config.sources,
-        ...(config.destinations ?? []),
-      ]),
-    );
+      .map((row) => JSON.parse(row.config) as FeedConfig | RuleConfig);
+    const used = new Set(configs.flatMap(calendarsUsedBy));
     const present = new Set(calendars.map((calendar) => calendar.externalId));
     const stored = db
       .query<{ id: string; externalId: string }, { id: string }>(

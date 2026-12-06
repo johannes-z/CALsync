@@ -1,7 +1,7 @@
 // Screenshots only show that nothing changed; these check that controls use the theme's colors, in dark.
 import type { Locator, Page } from "@playwright/test";
 import { darkTheme } from "../src/web/lib/theme.ts";
-import { expect, google, rgb, seedWeek, test } from "./fixtures.ts";
+import { boxOf, expect, google, rgb, seedWeek, test } from "./fixtures.ts";
 
 type Expected = Partial<Record<keyof CSSStyleDeclaration, string>>;
 
@@ -29,7 +29,7 @@ async function looks(locator: Locator, expected: Expected) {
         () =>
           locator.evaluate(
             (element, name) =>
-              getComputedStyle(element)[name as never] as string,
+              String(Reflect.get(getComputedStyle(element), name)),
             property,
           ),
         { message: `${property} of ${locator}` },
@@ -169,16 +169,13 @@ test("switches", async ({ page }) => {
   // The knob: 16px, centred, 2px from the edge on its side.
   const knob = track.locator("> *").first();
   const placed = async () => {
-    const [outer, inner] = await Promise.all([
-      track.boundingBox(),
-      knob.boundingBox(),
-    ]);
+    const [outer, inner] = await Promise.all([boxOf(track), boxOf(knob)]);
     return {
-      size: Math.round(inner!.height),
-      top: inner!.y - outer!.y,
-      bottom: outer!.y + outer!.height - (inner!.y + inner!.height),
-      left: inner!.x - outer!.x,
-      right: outer!.x + outer!.width - (inner!.x + inner!.width),
+      size: Math.round(inner.height),
+      top: inner.y - outer.y,
+      bottom: outer.y + outer.height - (inner.y + inner.height),
+      left: inner.x - outer.x,
+      right: outer.x + outer.width - (inner.x + inner.width),
     };
   };
   const near = (value: number, expected: number) =>
@@ -210,14 +207,11 @@ test("list rows fill their card when hovered", async ({ page }) => {
   });
   // The only row of its card: the hover reaches the card's border on every side.
   const card = row.locator("xpath=ancestor::ul[1]");
-  const [inner, outer] = await Promise.all([
-    row.boundingBox(),
-    card.boundingBox(),
-  ]);
+  const [inner, outer] = await Promise.all([boxOf(row), boxOf(card)]);
   for (const side of ["x", "y"] as const)
-    expect(Math.abs(inner![side] - outer![side])).toBeLessThanOrEqual(1);
-  expect(Math.abs(inner!.width - outer!.width)).toBeLessThanOrEqual(2);
-  expect(Math.abs(inner!.height - outer!.height)).toBeLessThanOrEqual(2);
+    expect(Math.abs(inner[side] - outer[side])).toBeLessThanOrEqual(1);
+  expect(Math.abs(inner.width - outer.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(inner.height - outer.height)).toBeLessThanOrEqual(2);
 });
 
 test("text inputs and dropdowns", async ({ page }) => {
@@ -291,11 +285,11 @@ test("day headers line up with their columns, also beside the scrollbar", async 
   await expect(columns).toHaveCount(7);
   for (let day = 0; day < 7; day++) {
     const [head, column] = await Promise.all([
-      heads.nth(day).boundingBox(),
-      columns.nth(day).boundingBox(),
+      boxOf(heads.nth(day)),
+      boxOf(columns.nth(day)),
     ]);
-    expect(Math.abs(head!.x - column!.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(head!.width - column!.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(head.x - column.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(head.width - column.width)).toBeLessThanOrEqual(1);
   }
 });
 
@@ -311,19 +305,14 @@ test("a long calendar name stays inside its dropdown", async ({ page }) => {
   await page.keyboard.press("Escape");
   const field = page.getByRole("combobox", { name: /^Copy to/ });
   const [box, frame] = await Promise.all([
-    field.boundingBox(),
-    field.locator("..").boundingBox(),
+    boxOf(field),
+    boxOf(field.locator("..")),
   ]);
   // Within the field's border, and cut off with an ellipsis.
-  expect(box!.x + box!.width).toBeLessThanOrEqual(frame!.x + frame!.width);
+  expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
   const value = field.locator("span").first();
-  const [shown, button] = await Promise.all([
-    value.boundingBox(),
-    field.boundingBox(),
-  ]);
-  expect(shown!.x + shown!.width).toBeLessThanOrEqual(
-    button!.x + button!.width,
-  );
+  const [shown, button] = await Promise.all([boxOf(value), boxOf(field)]);
+  expect(shown.x + shown.width).toBeLessThanOrEqual(button.x + button.width);
   expect(
     await value.evaluate(
       (element) =>
@@ -361,7 +350,7 @@ test("a long panel title stays on one line, and shows in full on hover", async (
     overflowX: "hidden",
   });
   // One line high.
-  expect((await title.boundingBox())!.height).toBeLessThanOrEqual(30);
+  expect((await boxOf(title)).height).toBeLessThanOrEqual(30);
 });
 
 test("on a wide screen the page never scrolls: panel and calendar end together and scroll on their own", async ({

@@ -1,14 +1,14 @@
 import { SQLiteError } from "bun:sqlite";
 import { Value } from "@sinclair/typebox/value";
 import { Elysia, type Static, t } from "elysia";
-import { problemBody } from "../problems.ts";
-import { forgetAccessToken, type Services } from "./accounts.ts";
-import { findUser } from "./auth.ts";
+import type { Services } from "./accounts.ts";
+import { forgetAccessToken } from "./connections.ts";
+import { signedIn } from "./auth.ts";
 import { eventCache } from "./cache.ts";
 import { sha256 } from "./crypto.ts";
 import { SyncError } from "./event.ts";
 import { forgetRenderedFeed } from "./feed.ts";
-import { configProblem, FeedConfig, RuleConfig } from "./rule.ts";
+import { Cleanup, configProblem, FeedConfig, RuleConfig } from "./rule.ts";
 import { readSettings, Settings } from "./settings.ts";
 import type { Synchronizer } from "./sync.ts";
 
@@ -39,9 +39,7 @@ const Export = t.Object({
     t.Object({
       id: t.String(),
       config: RuleConfig,
-      cleanup: t.Nullable(
-        t.Union([t.Literal("removed"), t.Literal("copies"), t.Literal("rule")]),
-      ),
+      cleanup: t.Nullable(Cleanup),
       // Without them, rules would copy every event again next to the copies already there.
       copies: t.Array(
         t.Object({
@@ -273,10 +271,7 @@ export function transferRoutes(services: Services, synchronizer: Synchronizer) {
   }
 
   return new Elysia()
-    .resolve(({ cookie, status }) => {
-      const user = findUser(services, cookie.session?.value);
-      return user ? { user } : status(401, problemBody("signIn"));
-    })
+    .use(signedIn(services))
     .get("/export", async ({ user, set }) => {
       // Holds logins.
       set.headers["cache-control"] = "no-store";

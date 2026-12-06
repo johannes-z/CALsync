@@ -172,9 +172,9 @@ describe("filters", () => {
   test("moving a filter up keeps the order of the others", () => {
     const filters = [exclude("a"), exclude("b"), exclude("c")];
     expect(moveFilter(filters, 2).map((f) => f.conditions[0])).toEqual([
-      filters[0]!.conditions[0]!,
-      filters[2]!.conditions[0]!,
-      filters[1]!.conditions[0]!,
+      filters[0]?.conditions[0],
+      filters[2]?.conditions[0],
+      filters[1]?.conditions[0],
     ]);
     expect(moveFilter(filters, 0)).toEqual(filters);
   });
@@ -183,9 +183,9 @@ describe("filters", () => {
     const filters = [exclude("a"), exclude("b")];
     const copied = duplicateFilter(filters, 0);
     expect(copied).toHaveLength(3);
-    expect(copied[1]).toEqual(filters[0]!);
-    expect(copied[1]).not.toBe(filters[0]!);
-    expect(copied[2]).toBe(filters[1]!);
+    expect(copied[1]).toEqual(filters[0]);
+    expect(copied[1]).not.toBe(filters[0]);
+    expect(copied[2]).toBe(filters[1]);
   });
 
   test("each event counts for the filter that decided it", () => {

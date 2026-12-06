@@ -5,6 +5,7 @@ import { screen, within } from "@testing-library/react";
 import { MonthView } from "./month-view.tsx";
 import type { ShownEvent } from "../utils/shown.ts";
 import { show } from "../../../testing/render.tsx";
+import { present } from "../../../../../test/helpers.ts";
 
 const now = new Date("2026-12-04T14:20");
 
@@ -41,7 +42,7 @@ describe("MonthView", () => {
     );
     const days = screen.getAllByRole("gridcell");
     expect(days).toHaveLength(35);
-    expect(within(days[0]!).getByText("30")).toBeTruthy();
+    expect(within(present(days[0])).getByText("30")).toBeTruthy();
     // 24 to 31 December and 1 January.
     expect(
       screen.getAllByRole("button", { name: /Christmas holidays/ }),

@@ -1,15 +1,16 @@
 import type { Problem } from "../problems.ts";
 import { SyncError } from "./event.ts";
-import { parseFeed } from "./ics.ts";
+import { parseFeed, type ParseReply } from "./ics.ts";
 
 declare const self: Worker;
 
+const reply = (message: ParseReply) => self.postMessage(message);
+
 self.onmessage = ({ data }: MessageEvent<Parameters<typeof parseFeed>>) => {
   try {
-    self.postMessage({ events: parseFeed(...data) });
+    reply({ events: parseFeed(...data) });
   } catch (error) {
     const unknown: Problem = { code: "feedUnreadable", params: {} };
-    const problem = error instanceof SyncError ? error.problem : unknown;
-    self.postMessage({ problem });
+    reply({ problem: error instanceof SyncError ? error.problem : unknown });
   }
 };

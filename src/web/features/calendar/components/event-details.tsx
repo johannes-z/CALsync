@@ -10,7 +10,8 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import type { Rule, ViewEvent } from "../../../lib/api.ts";
-import { useLanguage, useText } from "../../../hooks/context.ts";
+import { useLocale, useText } from "../../../hooks/context.ts";
+import { startOf } from "../../../utils/dates.ts";
 import { ruleName } from "../../../utils/format.ts";
 import type { CalendarOption } from "../../../components/calendar-list.tsx";
 import { clock, type ShownEvent } from "../utils/shown.ts";
@@ -43,9 +44,9 @@ export function EventDetails({
 }) {
   const styles = useStyles();
   const t = useText();
-  const locale = useLanguage() === "de" ? "de-AT" : "en-GB";
+  const locale = useLocale();
   if (!event) return null;
-  const start = new Date(event.allDay ? `${event.start}T00:00` : event.start);
+  const start = startOf(event);
   const date = start.toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",

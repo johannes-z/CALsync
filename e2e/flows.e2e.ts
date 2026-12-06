@@ -12,6 +12,7 @@ import {
   test,
   WORK,
 } from "./fixtures.ts";
+import { present } from "../test/helpers.ts";
 
 /** The calendar area, as opposed to the side panel. */
 const calendar = (page: Page) => page.getByRole("main");
@@ -175,9 +176,9 @@ test("creates an iCal feed and its link serves the events", async ({
   await page.getByRole("button", { name: "Save feed" }).click();
 
   await page.getByRole("link", { name: /Family overview/ }).click();
-  const link = await page.getByTestId("feed-link").textContent();
+  const link = present(await page.getByTestId("feed-link").textContent());
   expect(link).toMatch(/^http:\/\/localhost:3100\/feeds\/.+\.ics$/);
-  const ics = await (await page.request.get(link!)).text();
+  const ics = await (await page.request.get(link)).text();
   expect(ics).toContain("SUMMARY:Family: Choir");
   expect(ics).toContain("SUMMARY:Private: Haircut");
   expect(ics).not.toContain("Sprint review");
@@ -188,8 +189,8 @@ test("creates an iCal feed and its link serves the events", async ({
     .getByRole("dialog")
     .getByRole("button", { name: "Create new link" })
     .click();
-  await expect(page.getByTestId("feed-link")).not.toHaveText(link!);
-  expect((await page.request.get(link!)).status()).toBe(404);
+  await expect(page.getByTestId("feed-link")).not.toHaveText(link);
+  expect((await page.request.get(link)).status()).toBe(404);
 });
 
 test("deleting a rule deletes all its copies", async ({ page }) => {

@@ -1,14 +1,9 @@
 import type { Settings } from "../../server/settings.ts";
 import { darkTheme, lightTheme } from "./theme.ts";
 
+export { DEFAULT_SETTINGS } from "../../default-settings.ts";
 export type { Settings };
 export type Theme = Settings["theme"];
-
-export const DEFAULT_SETTINGS: Settings = {
-  weekStart: 1,
-  theme: "system",
-  language: null,
-};
 
 export const prefersDark = () =>
   typeof matchMedia === "function" &&

@@ -4,6 +4,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { CalendarList } from "./calendar-list.tsx";
 import { show } from "../testing/render.tsx";
+import { present } from "../../../test/helpers.ts";
 
 describe("CalendarList", () => {
   test("groups calendars by account and switches each one", async () => {
@@ -43,9 +44,9 @@ describe("CalendarList", () => {
       "Outlook feed",
       "me@example.com",
     ]);
-    expect(within(groups[0]!).getByText("Read only")).toBeTruthy();
+    expect(within(present(groups[0])).getByText("Read only")).toBeTruthy();
     expect(
-      within(groups[1]!).queryByText("me@example.com", {
+      within(present(groups[1])).queryByText("me@example.com", {
         selector: "span span",
       }),
     ).toBeNull();

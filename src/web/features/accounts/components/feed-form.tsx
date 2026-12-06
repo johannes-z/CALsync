@@ -1,4 +1,10 @@
-import { Button, Field, Input, mergeClasses } from "@fluentui/react-components";
+import {
+  Button,
+  Field,
+  Input,
+  mergeClasses,
+  tokens,
+} from "@fluentui/react-components";
 import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useDescribe, useText } from "../../../hooks/context.ts";
@@ -48,7 +54,7 @@ export function FeedForm({
           type="url"
           value={url}
           onChange={(_, data) => setUrl(data.value)}
-          style={{ fontFamily: "ui-monospace, Consolas, monospace" }}
+          style={{ fontFamily: tokens.fontFamilyMonospace }}
         />
       </Field>
       <ErrorBar>{error}</ErrorBar>

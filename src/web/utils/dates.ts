@@ -1,8 +1,9 @@
 import type { Language } from "../../problems.ts";
+import { localeOf } from "../lib/i18n.ts";
+import type { Settings } from "../lib/settings.ts";
 
 export type View = "week" | "month";
-/** The first day of a week, as JavaScript numbers days: 0 is Sunday. */
-export type WeekStart = 0 | 1 | 6;
+export type WeekStart = Settings["weekStart"];
 
 /** All-day events use dates with an exclusive end. */
 export interface Timed {
@@ -37,8 +38,11 @@ export function dateKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Midnight at the start of an all-day event's date, in local time. */
-const fromKey = (key: string) => new Date(`${key}T00:00`);
+/** An all-day event's dates are taken as local midnight. */
+const toDate = (value: string, allDay: boolean) =>
+  allDay ? new Date(`${value}T00:00`) : new Date(value);
+export const startOf = (event: Timed) => toDate(event.start, event.allDay);
+export const endOf = (event: Timed) => toDate(event.end, event.allDay);
 
 export function monthWeeks(anchor: Date, weekStart: WeekStart = 1): Date[][] {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
@@ -87,7 +91,7 @@ export function rangeTitle(
   language: Language,
   weekStart: WeekStart = 1,
 ): string {
-  const locale = language === "de" ? "de-AT" : "en-GB";
+  const locale = localeOf(language);
   if (view === "month")
     return anchor.toLocaleDateString(locale, {
       month: "long",
@@ -183,6 +187,5 @@ export function eventsOn<T extends Timed>(events: T[], day: Date): T[] {
 }
 
 export function isPast<T extends Timed>(event: T, now: Date): boolean {
-  const end = event.allDay ? fromKey(event.end) : new Date(event.end);
-  return end <= now;
+  return endOf(event) <= now;
 }

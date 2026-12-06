@@ -9,6 +9,7 @@ import {
   rangeTitle,
   visibleRange,
 } from "./dates.ts";
+import { present } from "../../../test/helpers.ts";
 
 const local = (text: string) => new Date(text); // Without an offset: local time.
 const timed = (id: string, start: string, end: string) => ({
@@ -170,8 +171,9 @@ describe("events in a day", () => {
       ],
       local("2026-10-25T00:00"),
     );
-    expect(segment?.top).toBe(150);
-    expect(segment!.bottom).toBeGreaterThan(segment!.top);
+    const { top, bottom } = present(segment);
+    expect(top).toBe(150);
+    expect(bottom).toBeGreaterThan(top);
   });
 
   test("all-day events cover each day until their exclusive end", () => {

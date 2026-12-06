@@ -56,8 +56,6 @@ Copy work events only to a secondary Google calendar, never to the primary calen
 - Deleting a rule, or "Delete copies", removes everything the rule copied, including past events.
 - Feeds cover the last 30 and the next 365 days and are cached for 5 minutes. Create a new link to lock out everyone who has the old one.
 
-Design decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
-
 ## Development
 
 None of the tests need a Google account.
@@ -72,11 +70,12 @@ The browser tests need Playwright's Chromium once: `bunx playwright install chro
 
 ### Project structure
 
+- `src`: what server and interface share, such as problem texts, default settings and event name placeholders.
 - `src/server`: the API, sync and feeds.
 - `src/web`: the interface, laid out after [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md):
   - `app`: providers, router, and one file per route that composes features.
   - `features`: accounts, auth, calendar, feeds, history, rules, settings.
   - `components`, `hooks`, `lib`, `stores`, `utils`: shared code.
-  - `testing`: helpers for the tests, which sit in `__tests__` beside the code they test.
+  - `testing`: helpers for the tests, which sit beside the code they test.
 
 Imports flow one way, from shared code to features to the app, and features do not import each other. `test/web/structure.test.ts` checks this.

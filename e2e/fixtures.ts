@@ -1,4 +1,10 @@
-import { expect, type Page, test as base } from "@playwright/test";
+import {
+  expect,
+  type Locator,
+  type Page,
+  test as base,
+} from "@playwright/test";
+import { present } from "../test/helpers.ts";
 import { APP_PORT, CONTROL_PORT, NOW } from "./ports.ts";
 
 const control = `http://localhost:${CONTROL_PORT}`;
@@ -256,3 +262,7 @@ export async function seedWeek(page: Page) {
 }
 
 export const appUrl = `http://localhost:${APP_PORT}`;
+
+/** Where an element is drawn, failing the test when it is not. */
+export const boxOf = async (locator: Locator) =>
+  present(await locator.boundingBox());

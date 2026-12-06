@@ -1,19 +1,21 @@
 import { Elysia, t } from "elysia";
-import {
-  type Account,
-  connect,
-  refreshCalendars,
-  type Services,
-} from "./accounts.ts";
+import { type Account, refreshCalendars, type Services } from "./accounts.ts";
+import { connect } from "./connections.ts";
 import { type Problem, problemBody } from "../problems.ts";
-import { authRoutes, findUser } from "./auth.ts";
+import { authRoutes, signedIn } from "./auth.ts";
 import { sha256 } from "./crypto.ts";
 import { errorType, SyncError } from "./event.ts";
 import { feedRoutes, publicFeedRoute } from "./feed.ts";
-import { configProblem, FeedConfig, RuleConfig } from "./rule.ts";
+import {
+  calendarsUsedBy,
+  type Cleanup,
+  configProblem,
+  FeedConfig,
+  RuleConfig,
+} from "./rule.ts";
 import { preview, viewEvents } from "./read.ts";
 import { readSettings, Settings } from "./settings.ts";
-import type { Synchronizer } from "./sync.ts";
+import type { Synchronizer, SyncResult } from "./sync.ts";
 import { transferRoutes } from "./transfer.ts";
 
 interface RunRow {
@@ -21,7 +23,7 @@ interface RunRow {
   ruleId: string;
   startedAt: number;
   finishedAt: number | null;
-  status: "running" | "done" | "failed" | "blocked";
+  status: SyncResult["status"] | "running";
   created: number;
   updated: number;
   deleted: number;
@@ -44,7 +46,7 @@ interface RuleRow {
   config: string;
   nextRunAt: number;
   /** Set while copied events are being deleted. */
-  cleanup: "removed" | "copies" | "rule" | null;
+  cleanup: Cleanup | null;
 }
 
 const RUN_COLUMNS = `
@@ -104,7 +106,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
     const calendars = new Map(
       calendarsOf(userId).map((calendar) => [calendar.id, calendar]),
     );
-    if (![...value.sources, ...destinations].every((id) => calendars.has(id))) {
+    if (!calendarsUsedBy(value).every((id) => calendars.has(id))) {
       throw new SyncError("failed", "calendarMissing");
     }
     if (!destinations.every((id) => calendars.get(id)?.writable)) {
@@ -118,10 +120,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
     .get("/login-providers", () =>
       config.loginProviders.map(({ id, label }) => ({ id, label })),
     )
-    .resolve(({ cookie, status }) => {
-      const user = findUser(services, cookie.session?.value);
-      return user ? { user } : status(401, problemBody("signIn"));
-    })
+    .use(signedIn(services))
     .get("/me", ({ user }) => ({
       id: user.id,
       email: user.email,
@@ -263,10 +262,7 @@ export function createApp(services: Services, synchronizer: Synchronizer) {
         ...feeds,
       ];
       const inUse = configs.find((item) =>
-        [
-          ...item.sources,
-          ...("destinations" in item ? item.destinations : []),
-        ].some((id) => ids.includes(id)),
+        calendarsUsedBy(item).some((id) => ids.includes(id)),
       );
       if (inUse) {
         const names = new Map(

@@ -6,6 +6,7 @@ import { MonthView } from "./month-view.tsx";
 import type { ShownEvent } from "../utils/shown.ts";
 import { WeekView } from "./week-view.tsx";
 import { show, spy } from "../../../testing/render.tsx";
+import { present } from "../../../../../test/helpers.ts";
 
 const now = new Date("2026-12-04T14:20");
 
@@ -114,7 +115,7 @@ describe("first day of the week", () => {
     );
     expect(screen.getAllByRole("columnheader")[0]?.textContent).toBe("Sat");
     expect(
-      within(screen.getAllByRole("gridcell")[0]!).getByText("28"),
+      within(present(screen.getAllByRole("gridcell")[0])).getByText("28"),
     ).toBeTruthy();
   });
 });

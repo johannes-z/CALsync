@@ -15,10 +15,10 @@ import {
 import { ArrowSyncRegular, CalendarRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import {
+  type Api,
   type PreviewEvent,
   ProblemError,
   type Rule,
-  type SyncResult,
 } from "../../../lib/api.ts";
 import type { CalendarOption } from "../../../components/calendar-list.tsx";
 import { useDescribe, useText } from "../../../hooks/context.ts";
@@ -37,8 +37,7 @@ import {
 import { incomplete, type RuleConfig } from "../../../utils/rule-config.ts";
 import { NameTemplateField } from "../../../components/name-template-field.tsx";
 import { GOOGLE_COLORS } from "../../../utils/colors.ts";
-import { calendarNames, ruleName } from "../../../utils/format.ts";
-import { syncSummary } from "../../../utils/format.ts";
+import { calendarNames, ruleName, syncSummary } from "../../../utils/format.ts";
 
 const useStyles = makeStyles({
   pair: {
@@ -104,7 +103,7 @@ const DEFAULT_COLOR = "default";
 export interface ExistingRule {
   copies: number;
   cleanup: Rule["cleanup"];
-  onSync: () => Promise<Pick<SyncResult, "status"> & Partial<SyncResult>>;
+  onSync: () => ReturnType<Api["syncRule"]>;
   onDeleteCopies: () => Promise<void>;
   onDeleteRule: () => Promise<void>;
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from "../default-settings.ts";
 import { errorType } from "./event.ts";
 import { Value } from "@sinclair/typebox/value";
 import { type Static, t } from "elysia";
@@ -11,12 +12,6 @@ export const Settings = t.Object({
   language: t.Nullable(t.Union([t.Literal("en"), t.Literal("de")])),
 });
 export type Settings = Static<typeof Settings>;
-
-export const DEFAULT_SETTINGS: Settings = {
-  weekStart: 1,
-  theme: "system",
-  language: null,
-};
 
 /** Stored settings, with defaults for anything missing or no longer valid. */
 export function readSettings(json: string): Settings {

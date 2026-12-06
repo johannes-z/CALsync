@@ -1,7 +1,8 @@
+import { compileRegex } from "../regex.ts";
+import { fillTemplate } from "../template.ts";
 import type { Calendar } from "./accounts.ts";
 import type { CalendarEvent, EventCopy } from "./event.ts";
 import {
-  compileRegex,
   type Condition,
   type FeedConfig,
   type RuleConfig,
@@ -152,21 +153,16 @@ function localPart(
   );
 }
 
-export function copyTitle(
+export const copyTitle = (
   event: CalendarEvent,
   calendar: Pick<Calendar, "name" | "email">,
   template: string,
-): string {
-  const names: Record<string, string> = {
+) =>
+  fillTemplate(template, {
     event_name: event.title,
     calendar_name: calendar.name,
     email: calendar.email,
-  };
-  return template.replace(
-    /\{(event_name|calendar_name|email)\}/g,
-    (_, name) => names[name] ?? "",
-  );
-}
+  });
 
 export function toCopy(
   event: CalendarEvent,

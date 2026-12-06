@@ -6,10 +6,9 @@ import { useCalendars } from "../../stores/calendars.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { useApi, useText } from "../../hooks/context.ts";
 import { RuleList } from "../../features/rules/components/rule-list.tsx";
-import { calendarNames } from "../../utils/format.ts";
 import { RowLink, RowText, SectionTitle } from "../../components/ui.tsx";
 import { useUiStyles } from "../../components/ui-styles.ts";
-import { relativeTime } from "../../utils/format.ts";
+import { calendarNames, relativeTime } from "../../utils/format.ts";
 
 const useStyles = makeStyles({
   ok: { color: tokens.colorBrandForeground1 },

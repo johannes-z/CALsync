@@ -1,5 +1,5 @@
 import { makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
-import { useLanguage, useSettings, useText } from "../../../hooks/context.ts";
+import { useLocale, useSettings, useText } from "../../../hooks/context.ts";
 import { eventsOn, monthWeeks, startOfDay } from "../../../utils/dates.ts";
 import { EventChip } from "./event-chip.tsx";
 import { WIDE } from "../../../components/ui-styles.ts";
@@ -89,7 +89,7 @@ export function MonthView({
 }) {
   const styles = useStyles();
   const t = useText();
-  const locale = useLanguage() === "de" ? "de-AT" : "en-GB";
+  const locale = useLocale();
   const weeks = monthWeeks(anchor, useSettings().settings.weekStart);
   const today = startOfDay(now).getTime();
   return (

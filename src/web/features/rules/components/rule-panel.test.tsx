@@ -8,6 +8,7 @@ import { newRule } from "../../../utils/rule-config.ts";
 import { RulePanel } from "./rule-panel.tsx";
 import type { Filter, RuleConfig as Config } from "../../../../server/rule.ts";
 import { show, spy } from "../../../testing/render.tsx";
+import { present } from "../../../../../test/helpers.ts";
 
 const calendars = [
   {
@@ -94,7 +95,7 @@ describe("RulePanel", () => {
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
     await waitFor(() => expect(onSave.calls).toHaveLength(1));
-    const config = onSave.calls[0]![0];
+    const [config] = present(onSave.calls[0]);
     expect(Value.Check(RuleConfig, config)).toBe(true);
     expect(config).toMatchObject({
       name: "",

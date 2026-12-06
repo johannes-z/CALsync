@@ -2,9 +2,9 @@ import { Field, Input, makeStyles, tokens } from "@fluentui/react-components";
 import { useRef } from "react";
 import { useText } from "../hooks/context.ts";
 import type { PreviewEvent } from "../lib/api.ts";
-import { fillTemplate } from "../utils/rule-config.ts";
+import { fillTemplate, PLACEHOLDERS } from "../../template.ts";
 
-const PLACEHOLDERS = ["{event_name}", "{calendar_name}", "{email}"];
+const BRACED = PLACEHOLDERS.map((name) => `{${name}}`);
 
 const useStyles = makeStyles({
   hint: {
@@ -92,9 +92,9 @@ export function NameTemplateField({
       </Field>
       <div className={styles.hint}>
         {t.rules.placeholdersHint}
-        {PLACEHOLDERS.map((placeholder, index) => (
+        {BRACED.map((placeholder, index) => (
           <span key={placeholder}>
-            {index === PLACEHOLDERS.length - 1 && `${t.common.and} `}
+            {index === BRACED.length - 1 && `${t.common.and} `}
             <button
               type="button"
               className={styles.placeholder}
@@ -102,7 +102,7 @@ export function NameTemplateField({
             >
               {placeholder}
             </button>
-            {index < PLACEHOLDERS.length - 2 && ","}
+            {index < BRACED.length - 2 && ","}
           </span>
         ))}
       </div>
@@ -110,7 +110,13 @@ export function NameTemplateField({
         <div className={styles.example}>
           <span className={styles.from}>{example.title}</span>
           <span aria-label={t.rules.becomes}>→</span>
-          <span className={styles.to}>{fillTemplate(value, example)}</span>
+          <span className={styles.to}>
+            {fillTemplate(value, {
+              event_name: example.title,
+              calendar_name: example.calendar,
+              email: example.email,
+            })}
+          </span>
         </div>
       ) : (
         <div className={`${styles.example} ${styles.from}`}>

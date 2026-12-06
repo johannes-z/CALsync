@@ -8,7 +8,7 @@ import { openDatabase } from "../src/server/db.ts";
 import { parseFeed } from "../src/server/ics.ts";
 import { Synchronizer } from "../src/server/sync.ts";
 import { type FakeGoogle, startFakeGoogle } from "./fake-google.ts";
-import { rule, testConfig } from "./helpers.ts";
+import { present, rule, testConfig } from "./helpers.ts";
 
 const ORIGIN = "http://localhost:3999";
 let google: FakeGoogle;
@@ -295,7 +295,7 @@ test("refreshing an account adds new calendars and drops vanished ones nothing u
   const { calendars } = await names();
   expect(calendars.map((calendar) => calendar.name)).toContain("Holidays");
   const idOf = (name: string) =>
-    calendars.find((calendar) => calendar.name === name)!.id;
+    present(calendars.find((calendar) => calendar.name === name)).id;
   const { id: ruleId } = await me.json(
     "POST",
     "/api/rules",
@@ -466,12 +466,14 @@ test("Google calendars keep Google's color, feed calendars get the one chosen", 
       calendars: { id: string; name: string; color: string | null }[];
     }[];
   const of = async (provider: string) =>
-    (await accounts()).find((account) => account.provider === provider)!;
+    present(
+      (await accounts()).find((account) => account.provider === provider),
+    );
   expect(
     (await of("google")).calendars.map((calendar) => calendar.color),
   ).toEqual(["#9fc6e7", "#cd74e6"]);
   const ics = await of("ics");
-  const calendar = ics.calendars[0]!;
+  const calendar = present(ics.calendars[0]);
   expect(calendar.color).toBeNull();
 
   const choose = (id: string, color: string, user = me) =>
@@ -485,7 +487,8 @@ test("Google calendars keep Google's color, feed calendars get the one chosen", 
   expect((await choose(calendar.id, "red")).status).toBe(422);
   // Google's colors are changed at Google.
   expect(
-    (await choose((await of("google")).calendars[0]!.id, "#e67c73")).status,
+    (await choose(present((await of("google")).calendars[0]).id, "#e67c73"))
+      .status,
   ).toBe(422);
   const other = await signedIn("72", "other@example.com");
   expect((await choose(calendar.id, "#3f51b5", other)).status).toBe(422);

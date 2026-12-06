@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { describe, type Language } from "../../problems.ts";
 import { type Api, ProblemError } from "../lib/api.ts";
-import { texts } from "../lib/i18n.ts";
+import { localeOf, texts } from "../lib/i18n.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../lib/settings.ts";
 
 export const ApiContext = createContext<Api | null>(null);
@@ -35,6 +35,8 @@ export function useMe() {
 }
 
 export const useLanguage = () => useContext(LanguageContext);
+
+export const useLocale = () => localeOf(useContext(LanguageContext));
 
 export const useText = () => texts[useContext(LanguageContext)];
 

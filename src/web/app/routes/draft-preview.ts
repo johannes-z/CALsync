@@ -1,6 +1,6 @@
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { useApi } from "../../hooks/context.ts";
+import type { Api } from "../../lib/api.ts";
 import { useCalendars, usePreview } from "../../stores/calendars.ts";
 import type { FeedConfig, RuleConfig } from "../../utils/rule-config.ts";
 import { previewable } from "../../utils/rule-config.ts";
@@ -11,9 +11,7 @@ export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 export function useDraftPreview<T extends RuleConfig | FeedConfig>(
   kind: "rule" | "feed",
   initial: T | null,
-  preview: (
-    config: T,
-  ) => Promise<Awaited<ReturnType<ReturnType<typeof useApi>["previewRule"]>>>,
+  preview: (config: T) => ReturnType<Api["previewRule"]>,
 ) {
   const { calendars } = useCalendars();
   const [edited, setEdited] = useState<T | null>(null);

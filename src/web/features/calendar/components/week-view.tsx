@@ -1,5 +1,5 @@
 import { makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
-import { useLanguage, useSettings, useText } from "../../../hooks/context.ts";
+import { useLocale, useSettings, useText } from "../../../hooks/context.ts";
 import {
   addDays,
   allDayOn,
@@ -104,12 +104,11 @@ export function WeekView({
 }) {
   const styles = useStyles();
   const t = useText();
-  const language = useLanguage();
   const { weekStart } = useSettings().settings;
   const { from } = visibleRange("week", anchor, weekStart);
   const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(from, offset));
   const today = startOfDay(now).getTime();
-  const locale = language === "de" ? "de-AT" : "en-GB";
+  const locale = useLocale();
 
   return (
     <div className={styles.scroller}>
