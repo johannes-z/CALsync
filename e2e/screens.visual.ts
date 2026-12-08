@@ -43,7 +43,7 @@ async function ruleWithFilters(page: Page) {
   await page.getByLabel("Start time value").fill("15:00");
   await page.getByRole("main").getByRole("button", { name: "Next" }).click();
   await expect(
-    page.getByRole("main").getByText(/Preview: \d+ of \d+/),
+    page.getByRole("main").getByText("Preview: 6 of 8 events are copied"),
   ).toBeVisible();
 }
 
