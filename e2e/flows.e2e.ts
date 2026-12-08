@@ -32,6 +32,15 @@ async function createRule(page: Page, name = "Work for the family") {
 const copiesOf = (calendar: string) => async () =>
   (await google.events(calendar)).length;
 
+test("the tab shows the app's icon", async ({ page }) => {
+  await signIn(page);
+  const href = await page.locator('link[rel="icon"]').getAttribute("href");
+  if (!href) throw new Error("The page links no icon");
+  const icon = await page.request.get(href);
+  expect(icon.ok()).toBe(true);
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 test("signs in, and refuses a person who is not on the allowlist", async ({
   page,
   browser,
