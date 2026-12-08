@@ -1,4 +1,8 @@
-import { FluentProvider } from "@fluentui/react-components";
+import {
+  FluentProvider,
+  webDarkTheme,
+  webLightTheme,
+} from "@fluentui/react-components";
 import {
   type QueryClient,
   QueryClientProvider,
@@ -21,8 +25,6 @@ import {
   useApi,
   useMe,
 } from "../hooks/context.ts";
-import { styleHooks } from "../lib/style-hooks.ts";
-import { darkTheme, lightTheme } from "../lib/theme.ts";
 
 function subscribeToColorScheme(onChange: () => void) {
   if (typeof matchMedia !== "function") return () => {};
@@ -85,9 +87,8 @@ function SettingsProvider({
       <LanguageContext.Provider value={language}>
         <DarkContext.Provider value={dark}>
           <FluentProvider
-            theme={dark ? darkTheme : lightTheme}
+            theme={dark ? webDarkTheme : webLightTheme}
             applyStylesToPortals
-            customStyleHooks_unstable={styleHooks}
           >
             {children}
           </FluentProvider>

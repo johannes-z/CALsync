@@ -164,7 +164,6 @@ export function Confirm({
           <DialogActions>
             <Button
               appearance={danger ? undefined : "primary"}
-              data-tone={danger ? "danger" : undefined}
               onClick={onConfirm}
             >
               {confirm}

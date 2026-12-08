@@ -212,7 +212,6 @@ export function AccountsPanel({
                   href="/auth/google"
                   appearance="subtle"
                   icon={<ArrowSyncRegular />}
-                  data-tone="warning"
                   aria-label={t.accounts.reconnect(account.name)}
                   title={t.accounts.reconnect(account.name)}
                 />
@@ -228,7 +227,6 @@ export function AccountsPanel({
               <Button
                 appearance="subtle"
                 icon={<DeleteRegular />}
-                data-tone="danger"
                 aria-label={t.accounts.remove(account.name)}
                 title={t.common.remove}
                 onClick={() => setRemoving(account)}

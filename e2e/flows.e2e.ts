@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { darkTheme, lightTheme } from "../src/web/lib/theme.ts";
+import { webDarkTheme, webLightTheme } from "@fluentui/react-components";
 import {
   addFeed,
   connectGoogle,
@@ -344,7 +344,7 @@ test("settings apply at once and belong to the account", async ({
     target.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     );
-  const light = rgb(lightTheme.colorNeutralBackground2);
+  const light = rgb(webLightTheme.colorNeutralBackground2);
   await expect.poll(background(page)).toBe(light);
 
   // Another browser, with nothing stored, signed in to the same account.
@@ -362,7 +362,7 @@ test("settings apply at once and belong to the account", async ({
   await other.getByRole("radio", { name: "System" }).click();
   await expect
     .poll(background(other))
-    .toBe(rgb(darkTheme.colorNeutralBackground2));
+    .toBe(rgb(webDarkTheme.colorNeutralBackground2));
   await other.close();
 });
 

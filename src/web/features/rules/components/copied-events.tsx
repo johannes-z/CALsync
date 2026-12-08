@@ -82,7 +82,7 @@ export function CopiedEvents({
           </strong>
           <span>{t.rules.originalsUntouched}</span>
           <div className={ui.actions}>
-            <Button data-tone="danger" onClick={confirm}>
+            <Button onClick={confirm}>
               {asking === "rule" ? t.rules.confirmDelete : t.rules.deleteCopies}
             </Button>
             <Button onClick={() => setAsking(null)}>{t.common.cancel}</Button>

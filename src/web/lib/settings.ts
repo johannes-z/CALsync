@@ -1,5 +1,5 @@
 import type { Settings } from "../../server/settings.ts";
-import { darkTheme, lightTheme } from "./theme.ts";
+import { webDarkTheme, webLightTheme } from "@fluentui/react-components";
 
 export { DEFAULT_SETTINGS } from "../../default-settings.ts";
 export type { Settings };
@@ -14,6 +14,6 @@ export function applyTheme(dark: boolean) {
   const { style } = document.documentElement;
   style.colorScheme = dark ? "dark" : "light";
   style.backgroundColor = (
-    dark ? darkTheme : lightTheme
+    dark ? webDarkTheme : webLightTheme
   ).colorNeutralBackground2;
 }

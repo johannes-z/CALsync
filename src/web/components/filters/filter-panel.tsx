@@ -107,7 +107,6 @@ export function FilterPanel({
         <Button
           appearance="subtle"
           icon={<DeleteRegular />}
-          data-tone="danger"
           aria-label={t.filters.delete}
           title={t.filters.delete}
           onClick={onDelete}
